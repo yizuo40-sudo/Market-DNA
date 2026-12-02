@@ -31,10 +31,14 @@ class FactorEngineTests(unittest.TestCase):
         self.assertEqual(len(rows), 280)
         self.assertTrue(set(IMPLEMENTED).issubset(rows[-1]))
         self.assertIsNone(rows[0]["P001"])
-        self.assertIsNone(rows[19]["P017"])
-        self.assertIsNotNone(rows[20]["P017"])
+        self.assertIsNone(rows[18]["P017"])
+        self.assertIsNotNone(rows[19]["P017"])
         self.assertIsNotNone(rows[-1]["Z004"])
         self.assertEqual(rows[-1]["P001"], rows[-1]["close"] > rows[-2]["close"])
+        short = calculate(synthetic_rows(100))
+        for i in range(len(short)):
+            for point in IMPLEMENTED:
+                self.assertEqual(short[i][point], rows[i][point], (i, point))
 
     def test_support_manifest_covers_entire_registry_and_marks_partial(self):
         registry = Path(__file__).resolve().parents[1] / "knowledge" / "point-registry-248.csv"
