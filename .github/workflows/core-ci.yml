@@ -23,6 +23,13 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Build the 248-Point support manifest
         run: python -m market_dna catalog --output ${{ runner.temp }}/factor-support.json
+      - name: Retain generated Point support inventory
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-dna-v0.2-factor-support
+          path: ${{ runner.temp }}/factor-support.json
+          if-no-files-found: error
       - name: Exercise synthetic OHLCV through factor and relationship engines
         run: |
           python -m market_dna factors --input examples/synthetic_ohlcv.csv --output ${{ runner.temp }}/factor-events.csv
