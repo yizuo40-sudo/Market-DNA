@@ -9,16 +9,16 @@
   },
   {
     "file": "Market-DNA-Skills.zip",
-    "bytes": 68939,
-    "sha256": "6f3947f2e5e5d93111b5e9b6cccb0ed40b6b330fddf4d9397a91ac878bf18f1f",
+    "bytes": 69021,
+    "sha256": "3d8c705caee06ee1de1c1412c3c98529996a14d0ececeaa62414886abd044c5d",
     "entryCount": 35,
     "readable": true,
     "containsRawRelationshipMap": false
   },
   {
     "file": "Market-DNA-Complete.zip",
-    "bytes": 87360,
-    "sha256": "ed2b7e9e049b3334f350bba6d2f4c39bfe07b17b5294241dc134e5c54831a1ca",
+    "bytes": 87560,
+    "sha256": "1891d5ae02f8b9dd3e54174adf70887246d18ea79ae8372c26e7397667eea533",
     "entryCount": 49,
     "readable": true,
     "containsRawRelationshipMap": false

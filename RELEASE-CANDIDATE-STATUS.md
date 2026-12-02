@@ -28,5 +28,5 @@ One synthetic delayed-observation task was worked with and without the prescribe
 - CC BY 4.0 confirmed for original research documentation and the Point Registry; full text in `LICENSE-DATA`.
 - Attribution is “Market DNA Research Project”; see `ATTRIBUTION.md`.
 - Relationship records remain blocked until provider/source terms and derived-data sharing rights are confirmed.
-- The release candidate is ready for the public repository and pre-release.
+- Published as the public `v0.1.0-beta.1` pre-release at https://github.com/yizuo40-sudo/Market-DNA/releases/tag/v0.1.0-beta.1. Release asset hashes are recorded in `release-candidates/SHA256SUMS.txt` in the source repository.
 

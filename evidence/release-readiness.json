@@ -18,7 +18,11 @@
     "noSkillVsSkillComparison": "ONE_SYNTHETIC_PROCESS_CASE_ONLY",
     "effectiveLicenseApplied": true,
     "licenseSplitConfirmed": true,
-    "repositoryStatusAtPreparation": "NOT_CREATED"
+    "repositoryStatusAtPreparation": "PUBLIC",
+    "releaseStatus": "PUBLISHED_PRERELEASE",
+    "hostedCoreCi": "PASS",
+    "hostedCoreCiRun": "https://github.com/yizuo40-sudo/Market-DNA/actions/runs/46920238353",
+    "remoteReleaseAssetsDownloadedAndSha256Matched": true
   },
   "validationLimits": [
     "Underlying market-data redistribution rights for the excluded empirical relationship export remain unresolved.",
