@@ -7,7 +7,11 @@ on:
 
 jobs:
   synthetic-core:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,6 +19,10 @@ jobs:
           python-version: '3.11'
       - name: Run built-in synthetic assertions
         run: python tools/market_dna.py selftest
+      - name: Test V0.2 data validation and factor calculations
+        run: python -m unittest discover -s tests -v
+      - name: Build the 248-Point support manifest
+        run: python -m market_dna catalog --output ${{ runner.temp }}/factor-support.json
       - name: Run synthetic demo and analysis
         run: |
           python tools/market_dna.py demo /tmp/market-dna-demo.csv

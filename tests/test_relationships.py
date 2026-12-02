@@ -1,0 +1,45 @@
+import unittest
+from datetime import date, timedelta
+
+from market_dna.relationships import build_map
+
+
+def event_panel(count=18):
+    rows = []
+    start = date(2024, 1, 1)
+    for i in range(count):
+        a = i % 2 == 0
+        b = (i - 1) % 4 == 0
+        c = (i - 2) % 6 == 0
+        rows.append({"ticker": "SYN", "date": (start + timedelta(days=i)).isoformat(),
+                     "P001": a, "P002": b, "P003": c})
+    return rows
+
+
+class RelationshipMapTests(unittest.TestCase):
+    def test_split_drops_training_outcomes_that_cross_cutoff(self):
+        report = build_map(event_panel(), ["P001", "P002"], "2024-01-10", [0, 1], minimum=1)
+        edge = next(row for row in report["edges"] if row["relation"] == "A_LEADS_B")
+        self.assertGreater(edge["split"]["train_cross_split_outcomes_excluded"], 0)
+        self.assertEqual(edge["split"]["holdout"]["inference_status"], "NOT_ESTIMATED")
+        self.assertIn("Association is not causation.", report["limits"])
+
+    def test_both_directions_and_three_stage_chain_are_created(self):
+        report = build_map(event_panel(), ["P001", "P002", "P003"], "2024-01-10",
+                           [0, 1], chains=[["P001", "P002", "P003"]], minimum=1)
+        relations = {row["relation"] for row in report["edges"]}
+        self.assertIn("SIMULTANEOUS", relations)
+        self.assertIn("A_LEADS_B", relations)
+        self.assertIn("B_LEADS_A", relations)
+        self.assertEqual(len(report["chains"]), 1)
+        self.assertEqual(report["chains"][0]["relation"], "A_THEN_B_THEN_C")
+
+    def test_pair_growth_is_bounded_and_chain_requires_selected_points(self):
+        with self.assertRaisesRegex(ValueError, "between 2 and 30"):
+            build_map(event_panel(), ["P%03d" % i for i in range(31)], "2024-01-10")
+        with self.assertRaisesRegex(ValueError, "three distinct selected"):
+            build_map(event_panel(), ["P001", "P002"], "2024-01-10", chains=[["P001", "P002", "P003"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

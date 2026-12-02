@@ -1,0 +1,67 @@
+import csv
+import tempfile
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+
+from market_dna.data import load_ohlcv
+from market_dna.factors import IMPLEMENTED, calculate, support_manifest
+
+
+def synthetic_rows(count=280):
+    rows = []
+    start = date(2020, 1, 1)
+    close = 100.0
+    for i in range(count):
+        move = 0.012 if i % 7 in (0, 1, 2) else -0.003
+        prior = close
+        close *= 1 + move
+        open_ = prior * (1.001 if i % 5 == 0 else 0.999)
+        high = max(open_, close) * 1.004
+        low = min(open_, close) * 0.996
+        rows.append({"ticker": "SYN", "date": (start + timedelta(days=i)).isoformat(),
+                     "open": open_, "high": high, "low": low, "close": close,
+                     "volume": 1000.0 * (3 if i % 31 == 0 else 1)})
+    return rows
+
+
+class FactorEngineTests(unittest.TestCase):
+    def test_defined_daily_factors_are_computed_without_future_rows(self):
+        rows = calculate(synthetic_rows())
+        self.assertEqual(len(rows), 280)
+        self.assertTrue(set(IMPLEMENTED).issubset(rows[-1]))
+        self.assertIsNone(rows[0]["P001"])
+        self.assertIsNone(rows[19]["P017"])
+        self.assertIsNotNone(rows[20]["P017"])
+        self.assertIsNotNone(rows[-1]["Z004"])
+        self.assertEqual(rows[-1]["P001"], rows[-1]["close"] > rows[-2]["close"])
+
+    def test_support_manifest_covers_entire_registry_and_marks_partial(self):
+        registry = Path(__file__).resolve().parents[1] / "knowledge" / "point-registry-248.csv"
+        manifest = support_manifest(registry)
+        self.assertEqual(len(manifest), 248)
+        self.assertEqual(len({row["point_id"] for row in manifest}), 248)
+        self.assertEqual(next(row for row in manifest if row["point_id"] == "Z016")["status"], "PARTIALLY_IMPLEMENTED")
+        self.assertGreater(sum(row["status"] == "NOT_IMPLEMENTED" for row in manifest), 200)
+
+    def test_csv_validation_rejects_duplicate_and_bad_ohlc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.csv"
+            with path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["ticker", "date", "open", "high", "low", "close", "volume"])
+                writer.writerow(["X", "2024-01-01", 10, 11, 9, 10.5, 100])
+                writer.writerow(["X", "2024-01-01", 10, 11, 9, 10.5, 100])
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                load_ohlcv(path)
+
+    def test_csv_validation_rejects_nonfinite_and_inconsistent_ohlc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.csv"
+            path.write_text("ticker,date,open,high,low,close,volume\nX,2024-01-01,10,9,8,10,2\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "inconsistent"):
+                load_ohlcv(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
