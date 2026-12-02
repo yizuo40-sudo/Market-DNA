@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "candidateVersion": "v0.1.0-beta.1",
+  "preparedAt": "2026-12-02",
+  "checks": {
+    "pointRegistryRows": 248,
+    "pointRegistryUniqueIds": 248,
+    "pointRegistryFactorFamilies": 45,
+    "pointRegistryMatchesSourceSha256": true,
+    "relationshipSourceRows": 4242,
+    "relationshipSourcePairs": 102,
+    "relationshipEmpiricalRowsBundled": false,
+    "starterCliHashMatchesSuppliedSource": true,
+    "starterCliLinuxSyntheticTest": "PASS_AS_REPORTED",
+    "starterCliWindowsTest": "NOT_TESTED",
+    "allSixSkillsHaveChineseAndEnglishFiles": true,
+    "syntheticAsOfLeakageCheck": "PASS",
+    "noSkillVsSkillComparison": "ONE_SYNTHETIC_PROCESS_CASE_ONLY",
+    "effectiveLicenseApplied": true,
+    "licenseSplitConfirmed": true,
+    "repositoryStatusAtPreparation": "NOT_CREATED"
+  },
+  "validationLimits": [
+    "Underlying market-data redistribution rights for the excluded empirical relationship export remain unresolved.",
+    "Point Registry source_ids crosswalk is absent from reviewed release materials.",
+    "The synthetic Skill comparison is not a randomized LLM evaluation, financial backtest, or profitability test."
+  ],
+  "sourceSystemsModified": false
+}

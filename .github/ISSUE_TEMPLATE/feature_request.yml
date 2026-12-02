@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a research workflow or tool improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and intended user
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and evidence boundary
+      description: Identify data-rights, point-in-time, and validation requirements.
+    validations:
+      required: true

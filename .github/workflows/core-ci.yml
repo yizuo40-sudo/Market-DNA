@@ -1,0 +1,26 @@
+name: Core CLI checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  synthetic-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run built-in synthetic assertions
+        run: python tools/market_dna.py selftest
+      - name: Run synthetic demo and analysis
+        run: |
+          python tools/market_dna.py demo /tmp/market-dna-demo.csv
+          python tools/market_dna.py analyze /tmp/market-dna-demo.csv \
+            --split 2025-01-07T00:00:00Z \
+            --evaluation 2025-01-13T00:00:00Z \
+            --min-group 2 \
+            --output /tmp/market-dna-report.json
+          python -c "import json; p=json.load(open('/tmp/market-dna-report.json')); assert p['train']['n']==6 and p['holdout']['n']==6; assert p['evidence_status']=='EXPLORATORY'"

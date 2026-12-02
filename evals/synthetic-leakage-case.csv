@@ -1,0 +1,5 @@
+row_id,entity,decision_cutoff,point_a,point_a_available_at,outcome
+S1,SYNTH-1,10:00,1,09:58,UP
+S2,SYNTH-2,10:00,1,10:02,UP
+S3,SYNTH-3,10:00,1,09:59,DOWN
+S4,SYNTH-4,10:00,0,09:57,DOWN

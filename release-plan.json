@@ -1,0 +1,23 @@
+{
+  "repository": "Market-DNA",
+  "targetVersion": "v0.1.0-beta.1",
+  "visibility": "PUBLIC",
+  "publicationStatus": "BETA_PUBLICATION_AUTHORIZED",
+  "requestedArchives": [
+    "Market-DNA-Knowledge.zip",
+    "Market-DNA-Skills.zip",
+    "Market-DNA-Complete.zip"
+  ],
+  "licenseProposals": {
+    "skillsAndCode": "Apache-2.0 confirmed",
+    "researchDocumentationAndData": "CC BY 4.0 confirmed",
+    "approved": true
+  },
+  "empiricalRelationshipRows": {
+    "sourceCount": 4242,
+    "includedInCandidate": false,
+    "blocker": "Underlying source market-data redistribution rights are unknown."
+  },
+  "sourceSystemsModified": false,
+  "originalResearchSourcesModified": false
+}

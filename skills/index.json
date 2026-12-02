@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "skills": [
+    {
+      "id": "market-mapping",
+      "path": "skills/market-mapping/SKILL.md",
+      "englishPath": "skills/market-mapping/SKILL.en.md",
+      "task": "time-aware Point/Line/Plane/3D/temporal map"
+    },
+    {
+      "id": "factor-discovery",
+      "path": "skills/factor-discovery/SKILL.md",
+      "englishPath": "skills/factor-discovery/SKILL.en.md",
+      "task": "factor discovery, definition, versioning"
+    },
+    {
+      "id": "relationship-analysis",
+      "path": "skills/relationship-analysis/SKILL.md",
+      "englishPath": "skills/relationship-analysis/SKILL.en.md",
+      "task": "conditional relationship and incremental information"
+    },
+    {
+      "id": "opportunity-failure",
+      "path": "skills/opportunity-failure/SKILL.md",
+      "englishPath": "skills/opportunity-failure/SKILL.en.md",
+      "task": "opportunity lifecycle and failure analysis"
+    },
+    {
+      "id": "oos-validation",
+      "path": "skills/oos-validation/SKILL.md",
+      "englishPath": "skills/oos-validation/SKILL.en.md",
+      "task": "hypothesis freeze and out-of-sample validation"
+    },
+    {
+      "id": "daily-learning",
+      "path": "skills/daily-learning/SKILL.md",
+      "englishPath": "skills/daily-learning/SKILL.en.md",
+      "task": "append-only daily learning and negative knowledge"
+    }
+  ],
+  "licenseStatus": "APPROVED_APACHE_2.0"
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Minimum portable evidence record for a Market DNA research claim.",
+  "required": [
+    "record_id",
+    "record_type",
+    "claim_id",
+    "definition_version",
+    "asof_time",
+    "availability_cutoff",
+    "population",
+    "target",
+    "horizon",
+    "inputs_and_sources",
+    "method",
+    "evidence_status",
+    "limitations",
+    "result_or_unknown_reason"
+  ],
+  "fields": {
+    "record_id": "Stable unique record identifier.",
+    "record_type": "fact | point | relationship | hypothesis | validation | decision | outcome | learning",
+    "claim_id": "Stable identity for the claim being tested.",
+    "definition_version": "Immutable version identifier for the tested definition.",
+    "asof_time": "Timestamp at which the record was created or frozen, with timezone.",
+    "availability_cutoff": "Latest information time legally usable for the claim.",
+    "population": "Explicit universe and inclusion/exclusion rules.",
+    "target": "Outcome definition fixed before the evaluation window.",
+    "horizon": "Evaluation interval and event-time convention.",
+    "inputs_and_sources": "Source IDs, provider/licensing status, and field availability time; never include unauthorized data.",
+    "method": "Reproducible transformations, controls, baseline, and uncertainty method.",
+    "evidence_status": "UNTESTED | EXPLORATORY | FROZEN | OOS_PENDING | OOS_PASSED_BOUNDED | FAILED | UNKNOWN",
+    "limitations": "Coverage, leakage risk, missingness, regime, sample limits, and known failure boundaries.",
+    "result_or_unknown_reason": "Result with uncertainty, or explicit reason the result is unknown/unavailable.",
+    "supersedes": "Optional prior record ID; history is append-only.",
+    "data_rights": "Rights status for every input and for any derived output being shared."
+  }
+}

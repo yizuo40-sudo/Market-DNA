@@ -1,0 +1,26 @@
+[
+  {
+    "file": "Market-DNA-Knowledge.zip",
+    "bytes": 41633,
+    "sha256": "5209ef306754df687e59a7d13b09773c560b644be6a0389b341d755eab1ae2ca",
+    "entryCount": 18,
+    "readable": true,
+    "containsRawRelationshipMap": false
+  },
+  {
+    "file": "Market-DNA-Skills.zip",
+    "bytes": 68939,
+    "sha256": "6f3947f2e5e5d93111b5e9b6cccb0ed40b6b330fddf4d9397a91ac878bf18f1f",
+    "entryCount": 35,
+    "readable": true,
+    "containsRawRelationshipMap": false
+  },
+  {
+    "file": "Market-DNA-Complete.zip",
+    "bytes": 87360,
+    "sha256": "ed2b7e9e049b3334f350bba6d2f4c39bfe07b17b5294241dc134e5c54831a1ca",
+    "entryCount": 49,
+    "readable": true,
+    "containsRawRelationshipMap": false
+  }
+]

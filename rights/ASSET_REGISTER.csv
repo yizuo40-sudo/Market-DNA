@@ -1,0 +1,9 @@
+asset_id,asset,source_class,public_candidate_action,rights_status,notes
+R001,248-row Point Registry,user-originated research artifact,Include unchanged with evidence fields,RIGHTS_HOLDER_CONFIRMED_CC_BY_4.0,Source file has 248 unique IDs; source hash recorded in provenance.json; rights holder confirmed CC BY 4.0; source_ids crosswalk is absent and remains unresolved
+R002,4242-row relationship map,derived empirical research artifact,Exclude empirical rows and metrics,QUARANTINED_SOURCE_DATA_LICENSE_UNKNOWN,Recovered map marked 2023-2025 HISTORICAL_EXPLORATION and PIT_PARTIAL; source provider/contract and derivative redistribution permission not established
+R003,Map theory and research method,curated original methodology,Include,RIGHTS_HOLDER_CONFIRMED_CC_BY_4.0,Curated from project concepts and user request; no private chats copied verbatim
+R004,Six Market DNA Skills and binary relationship explorer CLI,original workflow instructions and software code,Include,RIGHTS_HOLDER_CONFIRMED_APACHE_2.0,Skills and tools/market_dna.py are original release materials; Apache-2.0 confirmed
+R005,Personal conversations and memory exports,private user material,Exclude,NOT_FOR_DISTRIBUTION,No transcript, account record, trade log, private memory, credential, or private workspace copied
+R006,Third-party market prices or fundamentals,provider data,Exclude,NOT_INCLUDED,No provider market dataset is included; the relationship map's underlying providers remain unidentified
+R007,Third-party software or runtime,third-party code,Exclude,NOT_INCLUDED,No software runtime or bundled third-party code is included in the knowledge/skill packages
+

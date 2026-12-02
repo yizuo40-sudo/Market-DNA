@@ -1,0 +1,10 @@
+classification,operational_meaning,interpretation_limit
+ENHANCEMENT,The frozen tested combination showed an increment under its stated comparison rule,Only applies to the tested sample, definition, target, horizon, and method; not a universal effect
+TRANSITION_INCREMENT,The tested ordered transition added information under its frozen rule,Temporal order is not causality or proof of future return
+REDUNDANT,The candidate added no material information beyond the specified parent/control set under the tested rule,Does not prove the signals are identical in every population or regime
+WEAKENING,The tested condition reduced the specified effect relative to its comparator,Requires the comparator and uncertainty to interpret
+CONFLICT,The combination contradicted a specified directional or transition claim,Conflict is claim-relative, not an absolute property of two factors
+NO_DETECTED_INCREMENT,No increment was detected under the stated test,Not evidence that no relationship can exist
+INSUFFICIENT_SAMPLE,Available eligible observations did not meet the predeclared adequacy rule,Do not infer a positive or negative result
+WAITING_DATA,Required licensed or timely data were unavailable,Keep unknown until data become available; do not impute future values
+CONTROL_ONLY,Included as a control or comparator rather than as the focal candidate,Not a discovered signal or validated predictor

@@ -1,0 +1,5 @@
+relation_type,plain_meaning,required_order_test,default_interpretation
+SIMULTANEOUS,Two conditions observed in the same defined window,Use identical as-of window and point definitions,Association only; no causality implied
+A_THEN_B,A precedes B under a frozen event rule,Require timestamps and an explicit lag window,Temporal order is not causality
+B_THEN_A,B precedes A under a frozen event rule,Require timestamps and an explicit lag window,Temporal order is not causality
+A_THEN_B_THEN_C,An ordered three-stage path is hypothesized,Freeze all event and transition rules before evaluation,Path observation is not a forecast until tested out of sample

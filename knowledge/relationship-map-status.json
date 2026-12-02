@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "asset": "Recovered relationship-map research export",
+  "sourceRecordCount": 4242,
+  "distinctPointPairCount": 102,
+  "targetCount": 14,
+  "relationOrderTypeCount": 4,
+  "sourcePeriodLabel": "2023-2025 historical exploration",
+  "pointInTimeStatus": "PIT_PARTIAL",
+  "empiricalRowsIncluded": false,
+  "redistributionStatus": "BLOCKED_PENDING_SOURCE_DATA_RIGHTS_REVIEW",
+  "excludedFields": [
+    "point-pair identifiers",
+    "target-specific empirical metrics",
+    "sample counts and market observations",
+    "stock identities and raw market data",
+    "private chats, accounts, trade records, and personal memory"
+  ],
+  "reason": "The recovered artifact depends on historical market data whose provider, contract, and redistribution permission have not been verified. The original records are preserved outside this candidate and were not modified.",
+  "taxonomyFile": "relationship-taxonomy.csv",
+  "interpretation": "Counts confirm the recovered artifact's scale only. They do not establish predictive ability, statistical significance, causality, or tradable returns."
+}

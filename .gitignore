@@ -1,0 +1,7 @@
+/dist/
+/release-candidates/*.zip
+/.package-stage-*/
+*.partial
+*.log
+/next-release/
+/licenses/

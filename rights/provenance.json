@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "preparedAt": "2026-12-02",
+  "pointRegistry": {
+    "publicCandidateFile": "knowledge/point-registry-248.csv",
+    "rowCountExcludingHeader": 248,
+    "uniquePointIdCount": 248,
+    "sourceSha256": "6afa61714214f6b83005524732e57d306a0953d6f7a1f0f7ac4069aa338cd3e1",
+    "sourceLabel": "Recovered user-originated Point Registry artifact",
+    "includedByteForByte": true,
+    "evidenceStatesRetained": true
+  },
+  "relationshipMap": {
+    "sourceRecordCount": 4242,
+    "distinctPointPairCount": 102,
+    "targetCount": 14,
+    "sourceSha256": "5dfb85c42dc0cb20961d33c1bfdbf9264bb41bf23e819f1a4d618d039b13f338",
+    "empiricalRowsIncluded": false,
+    "reason": "Underlying market data source and derivative redistribution rights are not identified in the reviewed material."
+  },
+  "starterCli": {
+    "publicCandidateFile": "tools/market_dna.py",
+    "sourceLabel": "User-supplied next-release starter tool",
+    "bytes": 6934,
+    "sourceSha256": "f7de94857bb44c00969befb3ecd205dcaaab2685d6af046fbce696d2bd972c2d",
+    "copiedByteForByte": true,
+    "license": "Apache-2.0",
+    "linuxSyntheticTest": "PASS_AS_REPORTED_IN_SUPPLIED_VALIDATION_RECORD",
+    "windowsTest": "NOT_TESTED"
+  },
+  "privacy": {
+    "rawPrivateChatsIncluded": false,
+    "accountOrTradeRecordsIncluded": false,
+    "credentialsIncluded": false,
+    "personalMemoryExportsIncluded": false,
+    "thirdPartyMarketDataIncluded": false
+  },
+  "licenses": {
+    "codeAndSkills": "Apache-2.0 confirmed by rights holder",
+    "researchDocsAndPointDatabase": "CC BY 4.0 confirmed by rights holder",
+    "effectiveLicenseApplied": true,
+    "officialTextHashes": {
+      "Apache-2.0": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "CC-BY-4.0": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    "attribution": "Market DNA Research Project"
+  }
+}
