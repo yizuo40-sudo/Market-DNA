@@ -87,7 +87,9 @@ def make_handler(store_path=None, registry_path=None):
                 raise ValueError("points must be a list")
             lags = body.get("lags", [0, 1, 3])
             chains = body.get("chains", [])
-            report = build_map(calculated, points, body["split"], lags, chains, int(body.get("minimum", 30)))
+            report = build_map(calculated, points, body["split"], lags, chains,
+                               int(body.get("minimum", 30)),
+                               price_basis=body.get("price_basis", "unspecified"))
             definitions = {row["point_id"]: {key: row[key] for key in
                             ("name", "source_formula", "status", "implementation", "raw_inputs", "source_ids", "definition_version", "evidence_status")}
                            for row in support_manifest(registry_path) if row["point_id"] in points}

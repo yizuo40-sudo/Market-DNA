@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2-dev stage 2 (not released)
+
+- Added independent slice-based reference checks for the 30 fully implemented factor formulas and the implemented Z016 price atom.
+- Corrected point-in-time availability handling; reports now disclose input-row lag semantics and user-declared price adjustment basis.
+- Corrected directional heatmap calculations and labeled directed relationship links.
+- Added a Windows x64 consent-based, pinned Python bootstrap and a Linux local launcher; no model or third-party Python packages are installed.
+- Added audit notes describing real-data rights and evaluation blockers. No real-market effectiveness, trading return, or AI capability result is claimed.
+- Manual browser acceptance and clean-machine installer lifecycle remain pending.
+
 ## v0.1.0-beta.1 candidate
 
 - Adds a Markdown/CSV/JSON knowledge base and six task-oriented bilingual Skills.

@@ -24,6 +24,36 @@ class RelationshipMapTests(unittest.TestCase):
         self.assertEqual(edge["split"]["holdout"]["inference_status"], "NOT_ENOUGH_DATE_BLOCKS")
         self.assertIn("Association is not causation.", report["limits"])
 
+    def test_split_uses_availability_date_and_lag_requires_chronological_information(self):
+        rows = event_panel(12)
+        for row in rows:
+            row["available_at"] = (date.fromisoformat(row["date"]) + timedelta(days=20)).isoformat()
+        report = build_map(rows, ["P001", "P002"], "2024-01-10", [1], minimum=1)
+        edge = report["edges"][0]
+        self.assertEqual(edge["split"]["train"]["rows"], 0)
+        self.assertEqual(report["time_assumptions"]["event_time"], "available_at date when supplied; otherwise session date")
+        self.assertIn("not an exchange-calendar session count", report["time_assumptions"]["lag_basis"])
+        self.assertEqual(report["time_assumptions"]["price_adjustment"], "unspecified")
+
+    def test_price_basis_is_explicit_and_restricted_to_supported_values(self):
+        report = build_map(event_panel(), ["P001", "P002"], "2024-01-10", [0], minimum=1,
+                           price_basis="adjusted")
+        self.assertEqual(report["time_assumptions"]["price_adjustment"], "adjusted")
+        with self.assertRaisesRegex(ValueError, "price_basis"):
+            build_map(event_panel(), ["P001", "P002"], "2024-01-10", [0], minimum=1,
+                      price_basis="auto-detected")
+
+        delayed = event_panel(4)
+        for index, row in enumerate(delayed):
+            row["available_at"] = (date(2024, 1, 10) - timedelta(days=index)).isoformat()
+        report = build_map(delayed, ["P001", "P002"], "2024-01-03", [1], minimum=1)
+        self.assertEqual(report["edges"][0]["split"]["train"]["rows"], 0)
+        self.assertEqual(report["edges"][0]["split"]["holdout"]["rows"], 0)
+
+    def test_lag_inputs_require_integers(self):
+        with self.assertRaisesRegex(ValueError, "lags must be nonnegative"):
+            build_map(event_panel(), ["P001", "P002"], "2024-01-10", [1.5])
+
     def test_both_directions_and_three_stage_chain_are_created(self):
         report = build_map(event_panel(), ["P001", "P002", "P003"], "2024-01-10",
                            [0, 1], chains=[["P001", "P002", "P003"]], minimum=1)

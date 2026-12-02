@@ -37,9 +37,11 @@ def main(argv=None):
     relation.add_argument("--factors", required=True, help="comma-separated Point IDs in calculated CSV")
     relation.add_argument("--input", required=True)
     relation.add_argument("--split", required=True, help="ISO session date separating train from holdout")
-    relation.add_argument("--lags", default="0,1,3", help="session offsets, e.g. 0,1,3")
+    relation.add_argument("--lags", default="0,1,3", help="input-row offsets within ticker, e.g. 0,1,3; not exchange-calendar sessions")
     relation.add_argument("--chain", action="append", default=[], help="three comma-separated Point IDs; repeatable")
     relation.add_argument("--minimum", type=int, default=30)
+    relation.add_argument("--price-basis", choices=("adjusted", "unadjusted", "unspecified"), required=True,
+                          help="user-declared input price basis; never treated as independently verified")
     relation.add_argument("--output", required=True)
     ui = sub.add_parser("workbench", help="start the browser UI on loopback only")
     ui.add_argument("--host", default="127.0.0.1")
@@ -70,7 +72,8 @@ def main(argv=None):
         points = [value.strip() for value in args.factors.split(",") if value.strip()]
         lags = [int(value.strip()) for value in args.lags.split(",") if value.strip()]
         chains = [[value.strip() for value in chain.split(",")] for chain in args.chain]
-        report = build_map(calculated, points, args.split, lags, chains, args.minimum)
+        report = build_map(calculated, points, args.split, lags, chains, args.minimum,
+                           price_basis=args.price_basis)
         definitions = {row["point_id"]: {key: row[key] for key in
                         ("name", "source_formula", "status", "implementation", "raw_inputs", "source_ids", "definition_version", "evidence_status")}
                        for row in support_manifest(default_registry()) if row["point_id"] in points}

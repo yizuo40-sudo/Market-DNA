@@ -42,12 +42,15 @@ class WorkbenchTests(unittest.TestCase):
                 health = json.loads(urlopen(base + "/api/health").read())
                 self.assertTrue(health["learning_enabled"])
                 payload = {"csv": csv_fixture(), "points": ["P001", "P013"],
-                           "split": "2020-05-01", "lags": [0, 1], "minimum": 1}
+                           "split": "2020-05-01", "lags": [0, 1], "minimum": 1,
+                           "price_basis": "adjusted"}
                 request = Request(base + "/api/analyze", data=json.dumps(payload).encode("utf-8"),
                                   headers={"Content-Type": "application/json", "Origin": base})
                 result = json.loads(urlopen(request).read())
                 self.assertEqual(result["report"]["schema"], "market-dna-relationship-map/0.2")
                 self.assertTrue(result["report"]["edges"])
+                self.assertEqual(result["report"]["time_assumptions"]["price_adjustment"], "adjusted")
+                self.assertEqual(result["report"]["edges"][1]["lag_rows"], 1)
                 self.assertIn("P001", result["report"]["point_definitions"])
                 self.assertTrue(result["data_sha256"])
                 save_payload = {"report": result["report"], "data_sha256": result["data_sha256"],

@@ -4,13 +4,20 @@ This is a development branch, not a replacement for the published V0.1 release. 
 
 ## Requirements
 
-- Python 3.9 or newer.
+- Windows x64: double-click `Start-Market-DNA.cmd`; if Python 3.9+ is absent, the launcher asks before installing a SHA-256-verified Python 3.13.17 runtime from python.org into the application folder. This downloads about 29 MB; the extracted runtime uses additional disk space.
+- Linux: Python 3.9+ must be available from the distribution. `./Start-Market-DNA.sh` checks it and starts the local workbench; it does not run a privileged package install.
 - No third-party Python packages, AI API key, or GPU.
 - Daily CSV columns: `ticker,date,open,high,low,close,volume`; optional `available_at`.
-- Use consistent adjusted/unadjusted prices for the entire file. Each ticker/session pair must be unique. Dates use `YYYY-MM-DD`.
+- Declare the input price basis when building a study (`adjusted`, `unadjusted`, or `unspecified`). This is a user assertion, not a verified corporate-action record. Price-based results are not suitable for return/trading conclusions unless the provider's adjustment policy is known and consistent.
+- `available_at` is an optional date-only field and cannot precede the bar date. Within each ticker it must be nondecreasing. It is used as the event/split date when supplied; the engine cannot independently verify it.
+- Each ticker/date pair must be unique. Dates use `YYYY-MM-DD`. Lags count input rows within a ticker, not official exchange-calendar sessions; missing sessions are not inferred.
 - A reproducible artificial sample is included at `examples/synthetic_ohlcv.csv`; its weekday sequence is not an exchange calendar and it is not real market data.
 
 ## Start the browser workbench
+
+On Windows, extract the whole package and double-click `Start-Market-DNA.cmd`. Accept or decline the official Python download prompt if the launcher cannot find Python 3.9+. The terminal window stays open while the server runs; press Enter or close it to stop the server process started by this launcher. The runtime is private to the application folder and is not added to system PATH. Research records live under `user-data/` and are ignored by Git.
+
+On Linux, run `./Start-Market-DNA.sh`. It uses an existing Python 3.9+ from the operating system. If none is installed, use the Linux distribution's package manager and then retry; the launcher does not request administrator privileges.
 
 From the repository root:
 
@@ -39,22 +46,22 @@ python -m market_dna factors --input prices.csv --output factor-events.csv
 Build a relationship report directly from OHLCV:
 
 ```text
-python -m market_dna map --input prices.csv --factors P001,P013,P017,P045 --split 2024-01-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 30 --output study.json
+python -m market_dna map --input prices.csv --factors P001,P013,P017,P045 --split 2024-01-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 30 --price-basis adjusted --output study.json
 ```
 
 The bundled synthetic demo can be run with:
 
 ```text
-python -m market_dna map --input examples/synthetic_ohlcv.csv --factors P001,P013,P017,P045 --split 2020-07-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 5 --output synthetic-study.json
+python -m market_dna map --input examples/synthetic_ohlcv.csv --factors P001,P013,P017,P045 --split 2020-07-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 5 --price-basis unspecified --output synthetic-study.json
 ```
 
-The map builder requires 2–30 selected Points to bound pair growth. A training observation is excluded if its paired future event crosses the split. Lags count rows within each ticker, so the data should contain one row per actual session and should not silently omit sessions.
+The map builder requires 2–30 selected Points to bound pair growth. A training observation is excluded if its paired future event crosses the split, using `available_at` when supplied. Forward/chain comparisons with non-chronological availability dates are excluded. Lags count input rows within a ticker, not guaranteed exchange sessions; include every relevant session or provide a verified session calendar outside this build.
 
 ## Implemented factors and boundaries
 
 The current full formula whitelist covers P001–P023, P045–P046, P069–P070, and Z004–Z006 (30 Points). Z016 is partial: only its documented price/SMA trend-template atom is calculated; financial and relative-strength clauses are not included. In the reviewed registry, P058/P059 have no precise `GAP` reference-price/session convention and P062–P064 have no precise `VR20` denominator/window convention, so they remain unimplemented. Every other Point is `NOT_IMPLEMENTED` pending sufficient definitions, inputs, calendar conventions, and tests. The catalog command is the authoritative current inventory.
 
-Long-window values remain blank until enough history exists. Point-in-time evaluation uses completed daily bars. The engine does not repair survivorship bias, corporate-action adjustments, vendor revisions, delistings, missing sessions, or point-source rights. Confirm these properties before research. A successful formula calculation does not establish that a Point predicts an outcome.
+Long-window values remain blank until enough history exists. The engine computes exactly from supplied OHLCV and does not repair survivorship bias, corporate-action adjustments, vendor revisions, delistings, missing sessions, or point-source rights. The report records the user-declared price basis but does not verify it. Confirm these properties before research. A successful formula calculation does not establish that a Point predicts an outcome.
 
 ## Interpretation limits
 
@@ -68,7 +75,9 @@ V0.2 reports exploratory rates, yearly descriptive stability, and—when at leas
 
 - Python 3.9+；无需第三方 Python 包、AI API 密钥或 GPU。
 - CSV 必须包含 `ticker,date,open,high,low,close,volume`，可选 `available_at`。
-- 全文件使用一致的复权口径；同一证券同一交易日不能重复；日期格式为 `YYYY-MM-DD`。
+- 生成研究报告时声明价格口径 `adjusted`、`unadjusted` 或 `unspecified`。这只是用户声明，程序不会核验公司行动复权；若无法确认数据商的复权规则，不应据此判断收益或交易价值。
+- 可选 `available_at` 为仅日期字段，不能早于行情日期，且同一证券内必须单调不减。提供时用于关系时间与训练/样本外切分日期，但程序无法核实其真实性。
+- 同一证券同一日期不能重复；日期格式为 `YYYY-MM-DD`。滞后按每个证券的输入行数计算，并不保证等同官方交易日；程序不会自动推断缺失交易日。
 - 仓库附带 `examples/synthetic_ohlcv.csv` 可供练习；它只是人工生成的工作日序列，不是交易所日历，也不是真实行情。
 
 ### 启动图形工作台
@@ -100,13 +109,13 @@ python -m market_dna factors --input prices.csv --output factor-events.csv
 直接生成关系报告：
 
 ```text
-python -m market_dna map --input prices.csv --factors P001,P013,P017,P045 --split 2024-01-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 30 --output study.json
+python -m market_dna map --input prices.csv --factors P001,P013,P017,P045 --split 2024-01-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 30 --price-basis adjusted --output study.json
 ```
 
-为控制组合数量，每次关系分析需选择 2 至 30 个 Point。训练集里，如果未来配对事件跨越切分日期，该观察会被排除。滞后按每个证券的输入行数计算，因此不要无提示地漏掉交易日。
+为控制组合数量，每次关系分析需选择 2 至 30 个 Point。训练集里，如果配对结果的可用日期跨越切分日期，该观察会被排除；若提供 `available_at`，按该字段判断。时间顺序异常的领先/链式记录会排除。滞后按每个证券的输入行计算，不一定等于交易所交易日，不能无提示漏行。
 
 当前完整公式白名单为 P001–P023、P045–P046、P069–P070 及 Z004–Z006（30 项）。Z016 仅实现定义里的价格/SMA趋势子项，未包含财务和相对强弱条件。经核对的注册表中 P058/P059 的 `GAP` 参考价/时段定义不完整，P062–P064 的 `VR20` 分母和窗口定义不完整，因此暂不计算。其余 Point 因定义、输入、日历约定或测试不足而标记 `NOT_IMPLEMENTED`。请以 `catalog` 命令生成的清单为准。
 
-长窗口历史不足时输出空值。引擎使用已完成日线数据，但不会修复幸存者偏差、复权错误、供应商回溯修订、退市样本、缺失交易日或数据授权问题。公式能计算，不代表该 Point 已有预测价值。
+长窗口历史不足时输出空值。引擎按用户提供的 OHLCV 计算，不会修复幸存者偏差、复权错误、供应商回溯修订、退市样本、缺失交易日或数据授权问题。报告会记录用户声明的价格口径，但不会独立验证。公式能计算，不代表该 Point 已有预测价值。
 
 V0.2 当前提供探索性条件率、按年描述稳定性；样本外至少有十个日期分块时，还会计算按日期聚类的正态近似标准误和本次检验家族内的 Benjamini–Hochberg q 值。它不是完整的移动分块自助法；块间依赖、市场状态切换、模型选择等仍可能使近似失效。训练标签跨越切分日期会被剔除。当前没有证明因果、预测能力、可交易策略或扣费后收益，不要把结果称为“已验证关系”。

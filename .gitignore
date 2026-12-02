@@ -6,6 +6,9 @@
 /next-release/
 /licenses/
 /market-dna-learning.jsonl
+/user-data/
+/.runtime/
+/.runtime-downloads/
 /factor-support.json
 /factor-events.csv
 /study.json

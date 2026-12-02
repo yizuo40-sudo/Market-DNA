@@ -37,15 +37,19 @@ The CLI requires Python 3.9+ but no model, API key, or third-party Python packag
 
 V0.2 is being developed on the separate [`v0.2-dev` branch](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev); the V0.1 beta and its release tag remain unchanged. The branch adds local OHLCV validation, an explicit formula whitelist, train/holdout time splits, simultaneous and lead/lag relationships, three-event chains, a local browser UI, and append-only research logs. It requires no API, GPU, or third-party Python package.
 
-At this point, 30 Points are marked fully implemented and Z016 is partial. Generate the complete 248-Point support manifest with `python -m market_dna catalog --output factor-support.json`. See the [V0.2 status and operating guide](docs/V0.2-STATUS.md). When sample size permits, the engine reports a date-block clustered approximation and BH q-values; these remain exploratory statistics. External real-market validation and the four-arm same-model AI experiment are incomplete, and no profitability claim is made.
+At this point, 30 Points are marked fully implemented, Z016 is partial, and 217 are unsupported. View the [complete 248-Point support inventory](knowledge/factor-support-v0.2.json) or regenerate it with `python -m market_dna catalog --output factor-support.json`. See the [V0.2 status and operating guide](docs/V0.2-STATUS.md). When sample size permits, the engine reports a date-block clustered approximation and BH q-values; these remain exploratory statistics. External real-market validation and the four-arm same-model AI experiment are incomplete, and no profitability claim is made.
 
-Start the local workbench from the repository root:
+On Windows, extract the complete ZIP and double-click `Start-Market-DNA.cmd`. If Python 3.9+ is missing, the launcher asks before downloading the SHA-256-pinned official Python 3.13.17 installer from python.org (about 29 MB). It installs only under the application folder and does not change system PATH. The launcher opens the browser after the loopback service is ready. Research records go under `user-data/`, outside source control.
+
+On Linux, run `./Start-Market-DNA.sh` from the extracted repository. It uses Python 3.9+ from the distribution; if missing, install Python through the distribution's official method and retry. Neither platform needs a GPU, paid AI, API key, or third-party Python package. Full manual browser acceptance is still pending.
+
+Manual launch for developers with Python already installed:
 
 ```text
 python -m market_dna workbench --store ./market-dna-learning.jsonl
 ```
 
-Then open `http://127.0.0.1:8765/` and import an authorized daily CSV. The server binds only to loopback and processes the CSV locally. See the [bilingual V0.2 quickstart](docs/QUICKSTART-V0.2.md).
+Then open `http://127.0.0.1:8765/` and import an authorized daily CSV. The server binds only to loopback and processes the CSV locally. Windows auto-bootstrap currently targets x64. See the [bilingual V0.2 quickstart](docs/QUICKSTART-V0.2.md).
 
 ## Downloads
 

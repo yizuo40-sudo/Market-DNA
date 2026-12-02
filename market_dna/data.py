@@ -65,9 +65,16 @@ def parse_ohlcv_stream(stream):
                 available_day = date.fromisoformat(available)
             except ValueError as exc:
                 raise ValueError("daily available_at must be an ISO date without a time at row %d" % line_no) from exc
-            if available_day > day:
-                raise ValueError("bar availability is later than its session at row %d" % line_no)
+            if available_day < day:
+                raise ValueError("bar availability cannot be earlier than its session at row %d" % line_no)
         output.append({"ticker": ticker, "date": day.isoformat(), "_day": day,
                        "available_at": available or day.isoformat(), **values})
     output.sort(key=lambda row: (row["ticker"], row["_day"]))
+    last_available = {}
+    for row in output:
+        available_day = date.fromisoformat(row["available_at"])
+        previous = last_available.get(row["ticker"])
+        if previous is not None and available_day < previous:
+            raise ValueError("available_at must not move backward within a ticker's session history")
+        last_available[row["ticker"]] = available_day
     return output, reader.fieldnames

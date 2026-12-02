@@ -54,10 +54,10 @@ def _clustered_stats(cells, block_size, minimum, minimum_blocks):
     n1 = sum(v[0] for v in blocks.values())
     n0 = sum(v[2] for v in blocks.values())
     if n1 < minimum or n0 < minimum:
-        return {"block_count": g, "block_size_sessions": block_size,
+        return {"block_count": g, "block_size_observed_dates": block_size,
                 "inference_status": "INSUFFICIENT_SAMPLE"}
     if g < minimum_blocks:
-        return {"block_count": g, "block_size_sessions": block_size,
+        return {"block_count": g, "block_size_observed_dates": block_size,
                 "inference_status": "NOT_ENOUGH_DATE_BLOCKS"}
     p1 = sum(v[1] for v in blocks.values()) / n1
     p0 = sum(v[3] for v in blocks.values()) / n0
@@ -70,7 +70,7 @@ def _clustered_stats(cells, block_size, minimum, minimum_blocks):
         p_value = 1.0 if diff == 0 else 0.0
     else:
         p_value = math.erfc(abs(diff / se) / math.sqrt(2.0))
-    return {"block_count": g, "block_size_sessions": block_size,
+    return {"block_count": g, "block_size_observed_dates": block_size,
             "standard_error": se, "confidence_interval_95": [diff - 1.96 * se, diff + 1.96 * se],
             "p_value": p_value, "q_value_bh": None,
             "inference_status": "EXPLORATORY_DATE_BLOCK_CLUSTER_NORMAL_APPROXIMATION"}
@@ -121,7 +121,11 @@ def _pair_cells(by_ticker, left, right, lag):
             left_value, right_value = row.get(left), rows[j].get(right)
             if left_value is None or right_value is None:
                 continue
-            cells.append((row["date"], rows[j]["date"], bool(left_value), bool(right_value)))
+            anchor_available = row.get("available_at", row["date"])
+            outcome_available = rows[j].get("available_at", rows[j]["date"])
+            if lag > 0 and outcome_available <= anchor_available:
+                continue
+            cells.append((anchor_available, outcome_available, bool(left_value), bool(right_value)))
     return cells
 
 
@@ -136,12 +140,15 @@ def _chain_cells(by_ticker, points, step):
             a, b, c = row.get(first), rows[j].get(second), rows[k].get(third)
             if a is None or b is None or c is None:
                 continue
-            cells.append((row["date"], rows[k]["date"], bool(a and b), bool(c)))
+            available = [rows[index].get("available_at", rows[index]["date"]) for index in (i, j, k)]
+            if not available[0] < available[1] < available[2]:
+                continue
+            cells.append((available[0], available[2], bool(a and b), bool(c)))
     return cells
 
 
 def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30,
-              block_size=5, minimum_blocks=10):
+              block_size=5, minimum_blocks=10, price_basis="unspecified"):
     """Create simultaneous, lead/lag and explicit three-event chain comparisons.
 
     No causal interpretation or inferential significance is assigned. Training
@@ -154,8 +161,13 @@ def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30,
         split = date.fromisoformat(split).isoformat()
     except (ValueError, TypeError) as exc:
         raise ValueError("split must be an ISO date YYYY-MM-DD") from exc
-    if minimum < 1 or block_size < 1 or minimum_blocks < 2 or not lags or any(lag < 0 for lag in lags):
+    integer_values = (minimum, block_size, minimum_blocks, *lags)
+    if (any(not isinstance(value, int) or isinstance(value, bool) for value in integer_values)
+            or minimum < 1 or block_size < 1 or minimum_blocks < 2 or not lags
+            or any(lag < 0 for lag in lags)):
         raise ValueError("minimum must be positive and lags must be nonnegative")
+    if price_basis not in ("adjusted", "unadjusted", "unspecified"):
+        raise ValueError("price_basis must be adjusted, unadjusted, or unspecified")
     rows = sorted(rows, key=lambda row: (row["ticker"], row["date"]))
     known = set().union(*(row.keys() for row in rows)) if rows else set()
     unknown = set(points) - known
@@ -172,13 +184,13 @@ def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30,
             relation = "SIMULTANEOUS" if lag == 0 else "A_LEADS_B"
             edges.append({"id": "%s:%s:%s:%d" % (left, relation, right, lag),
                           "relation": relation, "source": left, "target": right,
-                          "lag_sessions": lag, "split": _partition_metrics(cells, minimum, split, block_size, minimum_blocks),
+                          "lag_rows": lag, "split": _partition_metrics(cells, minimum, split, block_size, minimum_blocks),
                           "holdout_stability_by_year": _stability(cells, split, minimum)})
             if lag > 0:
                 reverse_cells = _pair_cells(by_ticker, right, left, lag)
                 edges.append({"id": "%s:B_LEADS_A:%s:%d" % (right, left, lag),
                               "relation": "B_LEADS_A", "source": right, "target": left,
-                              "lag_sessions": lag, "split": _partition_metrics(reverse_cells, minimum, split, block_size, minimum_blocks),
+                              "lag_rows": lag, "split": _partition_metrics(reverse_cells, minimum, split, block_size, minimum_blocks),
                               "holdout_stability_by_year": _stability(reverse_cells, split, minimum)})
     chain_results = []
     for chain in chains:
@@ -188,7 +200,7 @@ def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30,
             cells = _chain_cells(by_ticker, chain, step)
             chain_results.append({"id": "%s->%s->%s:%d" % (chain[0], chain[1], chain[2], step),
                                   "relation": "A_THEN_B_THEN_C", "points": chain,
-                                  "step_lag_sessions": step,
+                                  "step_lag_rows": step,
                                   "split": _partition_metrics(cells, minimum, split, block_size, minimum_blocks),
                                   "holdout_stability_by_year": _stability(cells, split, minimum)})
     all_tests = [entry["split"]["holdout"] for entry in edges + chain_results]
@@ -201,12 +213,18 @@ def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30,
             "points": points, "minimum_group_rows": minimum, "edges": edges,
             "multiple_testing": {"method": "Benjamini-Hochberg", "family_tests_with_estimate": test_count},
             "dependence_adjustment": {"method": "calendar-date block-clustered normal approximation",
-                                      "block_size_sessions": block_size, "minimum_blocks": minimum_blocks,
+                                      "block_size_observed_dates": block_size, "minimum_blocks": minimum_blocks,
                                       "interpretation": "exploratory only; residual dependence across blocks and regime shifts remain possible"},
+            "time_assumptions": {"event_time": "available_at date when supplied; otherwise session date",
+                                 "lag_basis": "row offsets within ticker; not an exchange-calendar session count",
+                                 "missing_sessions": "not inferred; rows with nonchronological availability are excluded from lead/chain comparisons",
+                                 "price_adjustment": price_basis,
+                                 "price_adjustment_verification": "user-declared only; provider policy and corporate actions are not independently verified"},
             "chains": chain_results,
             "evidence_status": "EXPLORATORY",
             "limits": ["Association is not causation.",
                        "Date-block cluster standard errors and BH q-values are exploratory approximations, not proof.",
                        "Yearly stability is descriptive and does not replace independent replication.",
                        "Rows may be serially or cross-sectionally dependent.",
+                       "Corporate-action adjustment and point-in-time availability metadata are supplied by the user and are not independently verified.",
                        "The supplied universe, calendar, corporate actions and data rights are not independently verified."]}
