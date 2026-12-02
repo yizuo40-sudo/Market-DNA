@@ -14,7 +14,7 @@
 - Added a pinned Python 3.14.10 x64 embeddable runtime bootstrap path, kept within the extracted app folder with no PATH or registry changes.
 - Ran the full suite locally on Python 3.12.14 and the isolated Python 3.14.10 runtime; both runs passed 20 tests.
 - Completed a real Chrome browser workflow on the bundled synthetic dataset, captured UI/holdout/restart screenshots, and confirmed the saved learning record survives service restart.
-- No real-market or AI quality result is claimed. Data permissions and a local generative model remain unavailable for those experiments.
+- A local-only noncommercial BTC/ETH spot exploratory study was run under the provider's CC BY-NC-SA terms; its data-derived report is excluded from the repository and source ZIP. No equity, trading-return, or AI quality result is claimed. The four-arm AI comparison remains unrun.
 
 ## v0.1.0-beta.1 candidate
 

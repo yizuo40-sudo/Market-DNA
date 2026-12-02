@@ -46,7 +46,7 @@ CLI 需要 Python 3.9+，不需要模型、API 密钥或第三方 Python 包。�
 
 V0.2 正在独立分支 [`v0.2-dev`](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev) 建设，V0.1 Beta 和发行标签保持不变。当前开发分支增加了本地 OHLCV 校验、按原始公式白名单计算 Point、训练/样本外时间切分、同时与领先关系、三段事件链、浏览器本地界面和追加式研究日志。无需 API、GPU 或第三方 Python 依赖。
 
-当前仅 30 个 Point 标为完整实现，Z016 标为部分实现，另有 217 项暂不支持。可直接查看[完整 248 项支持状态与定义清单](knowledge/factor-support-v0.2.json)，也可用 `python -m market_dna catalog --output factor-support.json` 重新生成。支持计算的范围和公式版本见[开发状态与运行指南](docs/V0.2-STATUS.md)。样本充足时会提供日期分块聚类近似和 BH q 值，但仍属探索性统计；外部市场数据真实验证及四组同模型 AI 对照实验尚未完成，不作盈利结论。
+当前仅 30 个 Point 标为完整实现，Z016 标为部分实现，另有 217 项暂不支持。可直接查看[完整 248 项支持状态与定义清单](knowledge/factor-support-v0.2.json)，也可用 `python -m market_dna catalog --output factor-support.json` 重新生成。支持计算的范围和公式版本见[开发状态与运行指南](docs/V0.2-STATUS.md)。样本充足时会提供日期分块聚类近似和 BH q 值，但仍属探索性统计。我们在本地完成了一次受非商业许可约束的 BTC/ETH 现货关系研究；它不代表A股或其他市场验证，也未证明交易价值。AI 四组对照及成本后收益实验尚未完成，不作盈利结论。
 
 Windows 首次启动：完整解压 ZIP，双击 `Start-Market-DNA.cmd`。如果找不到 Python 3.9+，启动器会询问用户是否下载 python.org 官方 Python 3.14.10 x64 embeddable runtime（约 12 MB），校验固定 SHA-256 后放入应用目录；不修改系统 PATH 或 Python 注册表。启动器检测本机服务后打开浏览器；研究记录写入 `user-data/`，不会进入源码。
 
