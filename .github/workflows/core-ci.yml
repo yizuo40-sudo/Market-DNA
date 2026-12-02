@@ -28,7 +28,9 @@ jobs:
           python -m market_dna factors --input examples/synthetic_ohlcv.csv --output ${{ runner.temp }}/factor-events.csv
           python -m market_dna map --input examples/synthetic_ohlcv.csv --factors P001,P013,P017,P045 --split 2020-07-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 5 --output ${{ runner.temp }}/synthetic-map.json
           python -c "import json; p=json.load(open(r'${{ runner.temp }}/synthetic-map.json', encoding='utf-8')); assert p['input_row_count']==810 and len(p['edges'])>0 and len(p['chains'])>0; assert p['multiple_testing']['method']=='Benjamini-Hochberg'"
-      - name: Run synthetic demo and analysis
+      - name: Run V0.1 demo and analysis (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
         run: |
           python tools/market_dna.py demo /tmp/market-dna-demo.csv
           python tools/market_dna.py analyze /tmp/market-dna-demo.csv \
@@ -36,4 +38,17 @@ jobs:
             --evaluation 2025-01-13T00:00:00Z \
             --min-group 2 \
             --output /tmp/market-dna-report.json
-          python -c "import json; p=json.load(open('/tmp/market-dna-report.json')); assert p['train']['n']==6 and p['holdout']['n']==6; assert p['evidence_status']=='EXPLORATORY'"
+          python -c "import json; p=json.load(open('/tmp/market-dna-report.json', encoding='utf-8')); assert p['train']['n']==6 and p['holdout']['n']==6; assert p['evidence_status']=='EXPLORATORY'"
+      - name: Run V0.1 demo and analysis (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $demo = Join-Path $env:RUNNER_TEMP 'market-dna-demo.csv'
+          $report = Join-Path $env:RUNNER_TEMP 'market-dna-report.json'
+          python tools/market_dna.py demo $demo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/market_dna.py analyze $demo --split 2025-01-07T00:00:00Z --evaluation 2025-01-13T00:00:00Z --min-group 2 --output $report
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:MD_REPORT = $report
+          python -c 'import json, os; p=json.load(open(os.environ["MD_REPORT"], encoding="utf-8")); assert p["train"]["n"] == 6 and p["holdout"]["n"] == 6; assert p["evidence_status"] == "EXPLORATORY"'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
