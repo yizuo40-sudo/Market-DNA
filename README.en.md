@@ -33,6 +33,20 @@ python tools/market_dna.py analyze demo.csv --split 2025-01-07T00:00:00Z --evalu
 
 The CLI requires Python 3.9+ but no model, API key, or third-party Python package. A Linux synthetic-test pass is reported; Windows execution remains untested. It is a descriptive starter: continuous factors, batch maps, temporal propagation, significance tests, causal inference, and trading backtests are not supported. Small groups have no rate output. See the [quickstart](docs/QUICKSTART.md) and [validation evidence](evidence/starter-tool-validation.md).
 
+## V0.2 development: from OHLCV to a relationship view
+
+V0.2 is being developed on the separate [`v0.2-dev` branch](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev); the V0.1 beta and its release tag remain unchanged. The branch adds local OHLCV validation, an explicit formula whitelist, train/holdout time splits, simultaneous and lead/lag relationships, three-event chains, a local browser UI, and append-only research logs. It requires no API, GPU, or third-party Python package.
+
+At this point, 30 Points are marked fully implemented and Z016 is partial. Generate the complete 248-Point support manifest with `python -m market_dna catalog --output factor-support.json`. See the [V0.2 status and operating guide](docs/V0.2-STATUS.md). When sample size permits, the engine reports a date-block clustered approximation and BH q-values; these remain exploratory statistics. External real-market validation and the four-arm same-model AI experiment are incomplete, and no profitability claim is made.
+
+Start the local workbench from the repository root:
+
+```text
+python -m market_dna workbench --store ./market-dna-learning.jsonl
+```
+
+Then open `http://127.0.0.1:8765/` and import an authorized daily CSV. The server binds only to loopback and processes the CSV locally. See the [bilingual V0.2 quickstart](docs/QUICKSTART-V0.2.md).
+
 ## Downloads
 
 Public beta: [`v0.1.0-beta.1`](https://github.com/yizuo40-sudo/Market-DNA/releases/tag/v0.1.0-beta.1). Choose a package:

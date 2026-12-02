@@ -5,3 +5,7 @@
 *.log
 /next-release/
 /licenses/
+/market-dna-learning.jsonl
+/factor-support.json
+/factor-events.csv
+/study.json

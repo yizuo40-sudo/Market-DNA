@@ -1,6 +1,8 @@
 """Batch factor-event relationships with temporal train/holdout separation."""
 from collections import defaultdict
+from datetime import date
 from itertools import combinations
+import math
 
 
 def _rate(successes, n):
@@ -35,7 +37,57 @@ def _metrics(cells, minimum):
             "inference_status": "NOT_ESTIMATED"}
 
 
-def _partition_metrics(cells, minimum, split):
+def _clustered_stats(cells, block_size, minimum, minimum_blocks):
+    """Date-block cluster-robust approximation; not a causal or trading test."""
+    dates = sorted({cell[0] for cell in cells})
+    block_ids = {day: i // block_size for i, day in enumerate(dates)}
+    blocks = defaultdict(lambda: [0, 0, 0, 0])  # n1, s1, n0, s0
+    for day, exposed, outcome in cells:
+        group = blocks[block_ids[day]]
+        if exposed:
+            group[0] += 1
+            group[1] += int(bool(outcome))
+        else:
+            group[2] += 1
+            group[3] += int(bool(outcome))
+    g = len(blocks)
+    n1 = sum(v[0] for v in blocks.values())
+    n0 = sum(v[2] for v in blocks.values())
+    if n1 < minimum or n0 < minimum:
+        return {"block_count": g, "block_size_sessions": block_size,
+                "inference_status": "INSUFFICIENT_SAMPLE"}
+    if g < minimum_blocks:
+        return {"block_count": g, "block_size_sessions": block_size,
+                "inference_status": "NOT_ENOUGH_DATE_BLOCKS"}
+    p1 = sum(v[1] for v in blocks.values()) / n1
+    p0 = sum(v[3] for v in blocks.values()) / n0
+    diff = p1 - p0
+    contributions = [((v[1] - p1 * v[0]) / n1) - ((v[3] - p0 * v[2]) / n0)
+                     for v in blocks.values()]
+    variance = (g / (g - 1)) * sum(value * value for value in contributions)
+    se = math.sqrt(max(0.0, variance))
+    if se == 0:
+        p_value = 1.0 if diff == 0 else 0.0
+    else:
+        p_value = math.erfc(abs(diff / se) / math.sqrt(2.0))
+    return {"block_count": g, "block_size_sessions": block_size,
+            "standard_error": se, "confidence_interval_95": [diff - 1.96 * se, diff + 1.96 * se],
+            "p_value": p_value, "q_value_bh": None,
+            "inference_status": "EXPLORATORY_DATE_BLOCK_CLUSTER_NORMAL_APPROXIMATION"}
+
+
+def _apply_bh(tests):
+    valid = sorted((item for item in tests if item.get("p_value") is not None),
+                   key=lambda item: item["p_value"])
+    m, next_q = len(valid), 1.0
+    for reverse_rank, item in enumerate(reversed(valid), 1):
+        rank = m - reverse_rank + 1
+        next_q = min(next_q, item["p_value"] * m / rank)
+        item["q_value_bh"] = min(1.0, next_q)
+    return m
+
+
+def _partition_metrics(cells, minimum, split, block_size, minimum_blocks):
     train, holdout, rejected_cross_split = [], [], 0
     for anchor_date, outcome_date, exposed, outcome in cells:
         if anchor_date < split:
@@ -45,7 +97,9 @@ def _partition_metrics(cells, minimum, split):
                 train.append((anchor_date, exposed, outcome))
         else:
             holdout.append((anchor_date, exposed, outcome))
-    return {"train": _metrics(train, minimum), "holdout": _metrics(holdout, minimum),
+    holdout_metrics = _metrics(holdout, minimum)
+    holdout_metrics.update(_clustered_stats(holdout, block_size, minimum, minimum_blocks))
+    return {"train": _metrics(train, minimum), "holdout": holdout_metrics,
             "train_cross_split_outcomes_excluded": rejected_cross_split}
 
 
@@ -86,7 +140,8 @@ def _chain_cells(by_ticker, points, step):
     return cells
 
 
-def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30):
+def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30,
+              block_size=5, minimum_blocks=10):
     """Create simultaneous, lead/lag and explicit three-event chain comparisons.
 
     No causal interpretation or inferential significance is assigned. Training
@@ -95,7 +150,11 @@ def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30):
     points = list(dict.fromkeys(points))
     if len(points) < 2 or len(points) > 30:
         raise ValueError("select between 2 and 30 distinct Points to limit pair growth")
-    if minimum < 1 or not lags or any(lag < 0 for lag in lags):
+    try:
+        split = date.fromisoformat(split).isoformat()
+    except (ValueError, TypeError) as exc:
+        raise ValueError("split must be an ISO date YYYY-MM-DD") from exc
+    if minimum < 1 or block_size < 1 or minimum_blocks < 2 or not lags or any(lag < 0 for lag in lags):
         raise ValueError("minimum must be positive and lags must be nonnegative")
     rows = sorted(rows, key=lambda row: (row["ticker"], row["date"]))
     known = set().union(*(row.keys() for row in rows)) if rows else set()
@@ -113,13 +172,13 @@ def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30):
             relation = "SIMULTANEOUS" if lag == 0 else "A_LEADS_B"
             edges.append({"id": "%s:%s:%s:%d" % (left, relation, right, lag),
                           "relation": relation, "source": left, "target": right,
-                          "lag_sessions": lag, "split": _partition_metrics(cells, minimum, split),
+                          "lag_sessions": lag, "split": _partition_metrics(cells, minimum, split, block_size, minimum_blocks),
                           "holdout_stability_by_year": _stability(cells, split, minimum)})
             if lag > 0:
                 reverse_cells = _pair_cells(by_ticker, right, left, lag)
                 edges.append({"id": "%s:B_LEADS_A:%s:%d" % (right, left, lag),
                               "relation": "B_LEADS_A", "source": right, "target": left,
-                              "lag_sessions": lag, "split": _partition_metrics(reverse_cells, minimum, split),
+                              "lag_sessions": lag, "split": _partition_metrics(reverse_cells, minimum, split, block_size, minimum_blocks),
                               "holdout_stability_by_year": _stability(reverse_cells, split, minimum)})
     chain_results = []
     for chain in chains:
@@ -130,14 +189,24 @@ def build_map(rows, points, split, lags=(0, 1, 3), chains=(), minimum=30):
             chain_results.append({"id": "%s->%s->%s:%d" % (chain[0], chain[1], chain[2], step),
                                   "relation": "A_THEN_B_THEN_C", "points": chain,
                                   "step_lag_sessions": step,
-                                  "split": _partition_metrics(cells, minimum, split),
+                                  "split": _partition_metrics(cells, minimum, split, block_size, minimum_blocks),
                                   "holdout_stability_by_year": _stability(cells, split, minimum)})
-    return {"schema": "market-dna-relationship-map/0.2", "split_date": split,
+    all_tests = [entry["split"]["holdout"] for entry in edges + chain_results]
+    test_count = _apply_bh(all_tests)
+    dates = [row["date"] for row in rows]
+    return {"schema": "market-dna-relationship-map/0.2", "engine_version": "0.2.0-dev",
+            "split_date": split, "data_date_start": min(dates) if dates else None,
+            "data_date_end": max(dates) if dates else None,
+            "ticker_count": len(by_ticker), "input_row_count": len(rows),
             "points": points, "minimum_group_rows": minimum, "edges": edges,
+            "multiple_testing": {"method": "Benjamini-Hochberg", "family_tests_with_estimate": test_count},
+            "dependence_adjustment": {"method": "calendar-date block-clustered normal approximation",
+                                      "block_size_sessions": block_size, "minimum_blocks": minimum_blocks,
+                                      "interpretation": "exploratory only; residual dependence across blocks and regime shifts remain possible"},
             "chains": chain_results,
             "evidence_status": "EXPLORATORY",
             "limits": ["Association is not causation.",
-                       "No multiple-testing-adjusted inference is estimated in this dev build.",
+                       "Date-block cluster standard errors and BH q-values are exploratory approximations, not proof.",
                        "Yearly stability is descriptive and does not replace independent replication.",
                        "Rows may be serially or cross-sectionally dependent.",
                        "The supplied universe, calendar, corporate actions and data rights are not independently verified."]}

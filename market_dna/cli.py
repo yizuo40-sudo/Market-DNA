@@ -1,6 +1,7 @@
 """Command line interface for the Market DNA V0.2 local research core."""
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -40,6 +41,10 @@ def main(argv=None):
     relation.add_argument("--chain", action="append", default=[], help="three comma-separated Point IDs; repeatable")
     relation.add_argument("--minimum", type=int, default=30)
     relation.add_argument("--output", required=True)
+    ui = sub.add_parser("workbench", help="start the browser UI on loopback only")
+    ui.add_argument("--host", default="127.0.0.1")
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--store", help="optional append-only JSONL learning log path")
     args = parser.parse_args(argv)
 
     if args.command == "catalog":
@@ -66,11 +71,23 @@ def main(argv=None):
         lags = [int(value.strip()) for value in args.lags.split(",") if value.strip()]
         chains = [[value.strip() for value in chain.split(",")] for chain in args.chain]
         report = build_map(calculated, points, args.split, lags, chains, args.minimum)
+        definitions = {row["point_id"]: {key: row[key] for key in
+                        ("name", "source_formula", "status", "implementation", "raw_inputs", "source_ids", "definition_version", "evidence_status")}
+                       for row in support_manifest(default_registry()) if row["point_id"] in points}
+        report["point_definitions"] = definitions
+        digest = hashlib.sha256()
+        with open(args.input, "rb") as source_file:
+            for chunk in iter(lambda: source_file.read(1024 * 1024), b""):
+                digest.update(chunk)
+        report["input_sha256"] = digest.hexdigest()
         with open(args.output, "w", encoding="utf-8") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=2)
             stream.write("\n")
         print(json.dumps({"points": len(points), "edges": len(report["edges"]),
                           "chains": len(report["chains"]), "output": str(args.output)}, ensure_ascii=False))
+    elif args.command == "workbench":
+        from .server import serve
+        serve(args.host, args.port, args.store)
 
 
 if __name__ == "__main__":

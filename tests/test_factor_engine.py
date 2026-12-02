@@ -6,6 +6,7 @@ from pathlib import Path
 
 from market_dna.data import load_ohlcv
 from market_dna.factors import IMPLEMENTED, calculate, support_manifest
+from examples.generate_synthetic_ohlcv import generate
 
 
 def synthetic_rows(count=280):
@@ -45,8 +46,9 @@ class FactorEngineTests(unittest.TestCase):
         manifest = support_manifest(registry)
         self.assertEqual(len(manifest), 248)
         self.assertEqual(len({row["point_id"] for row in manifest}), 248)
+        self.assertEqual(sum(row["status"] == "IMPLEMENTED" for row in manifest), 30)
         self.assertEqual(next(row for row in manifest if row["point_id"] == "Z016")["status"], "PARTIALLY_IMPLEMENTED")
-        self.assertGreater(sum(row["status"] == "NOT_IMPLEMENTED" for row in manifest), 200)
+        self.assertEqual(sum(row["status"] == "NOT_IMPLEMENTED" for row in manifest), 217)
 
     def test_csv_validation_rejects_duplicate_and_bad_ohlc(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,6 +67,29 @@ class FactorEngineTests(unittest.TestCase):
             path.write_text("ticker,date,open,high,low,close,volume\nX,2024-01-01,10,9,8,10,2\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "inconsistent"):
                 load_ohlcv(path)
+
+    def test_daily_input_refuses_timestamp_truncation_and_intraday_availability(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.csv"
+            path.write_text("ticker,date,open,high,low,close,volume,available_at\nX,2024-01-01T09:30:00Z,10,11,9,10.5,100,2024-01-01\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid date"):
+                load_ohlcv(path)
+            path.write_text("ticker,date,open,high,low,close,volume,available_at\nX,2024-01-01,10,11,9,10.5,100,2024-01-01T16:00:00Z\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "without a time"):
+                load_ohlcv(path)
+
+    def test_bundled_synthetic_example_is_reproducible_and_calculable(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            generated = Path(tmp) / "synthetic.csv"
+            generate(generated, 270)
+            bundled = root / "examples" / "synthetic_ohlcv.csv"
+            self.assertEqual(generated.read_bytes(), bundled.read_bytes())
+            rows, _ = load_ohlcv(bundled)
+            calculated = calculate(rows)
+            self.assertEqual(len(rows), 810)
+            self.assertEqual(len({row["ticker"] for row in calculated}), 3)
+            self.assertTrue(all(row["Z004"] is not None for row in calculated if row["date"] > "2020-12-31"))
 
 
 if __name__ == "__main__":

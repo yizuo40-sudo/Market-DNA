@@ -29,11 +29,6 @@ IMPLEMENTED = {
     "P023": ("MA20 falling", "current MA20 / MA20 five sessions earlier - 1 < 0"),
     "P045": ("H/L - 1 >= 0.05", "high / low - 1 >= 0.05"),
     "P046": ("H/L - 1 <= 0.01", "high / low - 1 <= 0.01"),
-    "P058": ("GAP >= 0.02", "open / previous close - 1 >= 0.02"),
-    "P059": ("GAP <= -0.02", "open / previous close - 1 <= -0.02"),
-    "P062": ("VR20 >= 1.5", "volume / mean(previous 20 session volumes) >= 1.5"),
-    "P063": ("VR20 <= 0.7", "volume / mean(previous 20 session volumes) <= 0.7"),
-    "P064": ("VR20 >= 3", "volume / mean(previous 20 session volumes) >= 3"),
     "P069": ("three positive daily returns", "close exceeds each of the previous three session closes"),
     "P070": ("three negative daily returns", "close is below each of the previous three session closes"),
     "Z004": ("within 5% of trailing 252-session high", "close >= 0.95 * max(high over 252 sessions including current)"),
@@ -42,6 +37,13 @@ IMPLEMENTED = {
 }
 PARTIAL = {
     "Z016": ("Trend-template price atom only", "price/SMA50/SMA150/SMA200 ordering and SMA200 slope; financial and relative-strength clauses omitted by the source definition"),
+}
+UNSUPPORTED_REASONS = {
+    "P058": "The registry names GAP but does not define its reference price or session convention.",
+    "P059": "The registry names GAP but does not define its reference price or session convention.",
+    "P062": "VR20 denominator/window convention is not defined in the reviewed Point material.",
+    "P063": "VR20 denominator/window convention is not defined in the reviewed Point material.",
+    "P064": "VR20 denominator/window convention is not defined in the reviewed Point material.",
 }
 
 
@@ -77,13 +79,6 @@ def _compare(values, fn):
     return [None if value is None else bool(fn(value)) for value in values]
 
 
-def _ratio(values, reference, fn):
-    out = []
-    for value, base in zip(values, reference):
-        out.append(None if base is None or base == 0 else bool(fn(value / base - 1.0)))
-    return out
-
-
 def calculate_group(rows):
     """Add supported Point columns for one already-sorted security time series."""
     if not rows:
@@ -91,8 +86,6 @@ def calculate_group(rows):
     close = [row["close"] for row in rows]
     high = [row["high"] for row in rows]
     low = [row["low"] for row in rows]
-    open_ = [row["open"] for row in rows]
-    volume = [row["volume"] for row in rows]
     n = len(rows)
 
     def ret(period):
@@ -129,15 +122,6 @@ def calculate_group(rows):
     factors["P023"] = [None if i < 5 or sma[20][i] is None or sma[20][i-5] is None else sma[20][i] / sma[20][i-5] - 1 < 0 for i in range(n)]
     factors["P045"] = [high[i] / low[i] - 1 >= .05 for i in range(n)]
     factors["P046"] = [high[i] / low[i] - 1 <= .01 for i in range(n)]
-    daily_gap = [None if i == 0 else open_[i] / close[i-1] - 1 for i in range(n)]
-    factors["P058"] = _compare(daily_gap, lambda x: x >= .02)
-    factors["P059"] = _compare(daily_gap, lambda x: x <= -.02)
-    prior_volume = _mean(volume, 20)
-    prior_volume = [None if i < 20 else sum(volume[i-20:i]) / 20 for i in range(n)]
-    vr = [None if base is None or base == 0 else volume[i] / base for i, base in enumerate(prior_volume)]
-    factors["P062"] = _compare(vr, lambda x: x >= 1.5)
-    factors["P063"] = _compare(vr, lambda x: x <= .7)
-    factors["P064"] = _compare(vr, lambda x: x >= 3)
     factors["P069"] = [None if i < 3 else close[i] > close[i-1] > close[i-2] > close[i-3] for i in range(n)]
     factors["P070"] = [None if i < 3 else close[i] < close[i-1] < close[i-2] < close[i-3] for i in range(n)]
     m50, m150, m200 = sma[50], sma[150], sma[200]
@@ -177,8 +161,11 @@ def support_manifest(registry_path):
                 reason = PARTIAL[point][1]
             else:
                 status = "NOT_IMPLEMENTED"
-                reason = "Requires an input type, calendar, formula detail, or validation path not implemented by this release."
+                reason = UNSUPPORTED_REASONS.get(point, "Requires an input type, calendar, formula detail, or validation path not implemented by this release.")
             rows.append({"point_id": point, "name": source["name"], "source_formula": source["formula"],
                          "status": status, "implementation": IMPLEMENTED.get(point, PARTIAL.get(point, ("", "")))[0],
-                         "reason": reason})
+                         "reason": reason, "raw_inputs": source.get("raw_inputs", ""),
+                         "source_ids": source.get("source_ids", ""),
+                         "definition_version": source.get("definition_version", ""),
+                         "evidence_status": source.get("evidence_status", "")})
     return rows
