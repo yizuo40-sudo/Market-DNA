@@ -1,4 +1,5 @@
 import csv
+import json
 import tempfile
 import unittest
 from datetime import date, timedelta
@@ -49,6 +50,13 @@ class FactorEngineTests(unittest.TestCase):
         self.assertEqual(sum(row["status"] == "IMPLEMENTED" for row in manifest), 30)
         self.assertEqual(next(row for row in manifest if row["point_id"] == "Z016")["status"], "PARTIALLY_IMPLEMENTED")
         self.assertEqual(sum(row["status"] == "NOT_IMPLEMENTED" for row in manifest), 217)
+
+    def test_published_v02_support_inventory_matches_registry_and_implementation(self):
+        root = Path(__file__).resolve().parents[1]
+        published = json.loads((root / "knowledge" / "factor-support-v0.2.json").read_text(encoding="utf-8"))
+        current = support_manifest(root / "knowledge" / "point-registry-248.csv")
+        self.assertEqual(published["schema"], "market-dna-factor-support/0.2")
+        self.assertEqual(published["points"], current)
 
     def test_csv_validation_rejects_duplicate_and_bad_ohlc(self):
         with tempfile.TemporaryDirectory() as tmp:
