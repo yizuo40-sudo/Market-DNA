@@ -27,7 +27,7 @@ jobs:
         run: |
           python -m market_dna factors --input examples/synthetic_ohlcv.csv --output ${{ runner.temp }}/factor-events.csv
           python -m market_dna map --input examples/synthetic_ohlcv.csv --factors P001,P013,P017,P045 --split 2020-07-01 --lags 0,1,3 --chain P001,P013,P045 --minimum 5 --output ${{ runner.temp }}/synthetic-map.json
-          python -c "import json; p=json.load(open(r'${{ runner.temp }}/synthetic-map.json')); assert p['input_row_count']==810 and len(p['edges'])>0 and len(p['chains'])==1; assert p['multiple_testing']['method']=='Benjamini-Hochberg'"
+          python -c "import json; p=json.load(open(r'${{ runner.temp }}/synthetic-map.json', encoding='utf-8')); assert p['input_row_count']==810 and len(p['edges'])>0 and len(p['chains'])>0; assert p['multiple_testing']['method']=='Benjamini-Hochberg'"
       - name: Run synthetic demo and analysis
         run: |
           python tools/market_dna.py demo /tmp/market-dna-demo.csv

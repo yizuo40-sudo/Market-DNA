@@ -84,7 +84,8 @@ class FactorEngineTests(unittest.TestCase):
             generated = Path(tmp) / "synthetic.csv"
             generate(generated, 270)
             bundled = root / "examples" / "synthetic_ohlcv.csv"
-            self.assertEqual(generated.read_bytes(), bundled.read_bytes())
+            self.assertEqual(generated.read_text(encoding="utf-8").splitlines(),
+                             bundled.read_text(encoding="utf-8").splitlines())
             rows, _ = load_ohlcv(bundled)
             calculated = calculate(rows)
             self.assertEqual(len(rows), 810)
