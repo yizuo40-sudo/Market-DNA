@@ -1,0 +1,26 @@
+{
+  "rows": 810,
+  "tickers": 3,
+  "selected": 30,
+  "edgeCount": 2175,
+  "edgeKinds": [
+    "A_LEADS_B",
+    "B_LEADS_A",
+    "SIMULTANEOUS"
+  ],
+  "chainCount": 2,
+  "chainSteps": [
+    1,
+    3
+  ],
+  "holdoutRows": 420,
+  "reportSplit": "2020-07-01",
+  "networkSvg": true,
+  "heatmapSvg": true,
+  "chartSvg": true,
+  "status": "研究完成。数据行 810，证券 3，关系 2177 条。",
+  "historyRowsBeforeRestart": 1,
+  "exportBytes": 5108846,
+  "dataset": "examples/synthetic_ohlcv.csv (synthetic software fixture; not market data)",
+  "learningFile": "user-data/learning.jsonl"
+}

@@ -4,7 +4,7 @@ This is a development branch, not a replacement for the published V0.1 release. 
 
 ## Requirements
 
-- Windows x64: double-click `Start-Market-DNA.cmd`; if Python 3.9+ is absent, the launcher asks before installing a SHA-256-verified Python 3.13.17 runtime from python.org into the application folder. This downloads about 29 MB; the extracted runtime uses additional disk space.
+- Windows x64: double-click `Start-Market-DNA.cmd`; if Python 3.9+ is absent, the launcher asks before downloading the SHA-256-verified Python 3.14.10 x64 embeddable runtime from python.org. The archive is about 12 MB; the extracted runtime uses additional disk space. It remains under the application folder and does not change PATH or Python registry entries.
 - Linux: Python 3.9+ must be available from the distribution. `./Start-Market-DNA.sh` checks it and starts the local workbench; it does not run a privileged package install.
 - No third-party Python packages, AI API key, or GPU.
 - Daily CSV columns: `ticker,date,open,high,low,close,volume`; optional `available_at`.

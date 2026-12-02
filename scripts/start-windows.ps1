@@ -1,9 +1,10 @@
 $ErrorActionPreference = 'Stop'
 
 $scriptRoot = Split-Path -Parent $PSScriptRoot
-$runtimeVersion = '3.13.17'
-$installerUrl = 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe'
-$installerSha256 = '5da012101ba2e17113a9a1cd901e9ce1441086f2b7ecb5de06ec94163899a190'
+$runtimeVersion = '3.14.10'
+$runtimeMajorMinor = '314'
+$installerUrl = 'https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip'
+$installerSha256 = '90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159'
 $runtimeRoot = Join-Path $scriptRoot ('.runtime\python-' + $runtimeVersion)
 $pythonExe = Join-Path $runtimeRoot 'python.exe'
 $userData = Join-Path $scriptRoot 'user-data'
@@ -26,6 +27,12 @@ function Test-PythonCandidate([string]$path, [string[]]$prefix) {
 
 function Find-Python {
     $paths = @()
+    # Prefer the project's isolated test/runtime venv when present.
+    $projectVenv = Join-Path $scriptRoot '.runtime\venv\Scripts\python.exe'
+    if (Test-Path -LiteralPath $projectVenv -PathType Leaf) {
+        $found = Test-PythonCandidate $projectVenv @()
+        if ($found) { return $found }
+    }
     $privateRuntime = Join-Path $scriptRoot ('.runtime\python-' + $runtimeVersion + '\python.exe')
     if (Test-Path -LiteralPath $privateRuntime -PathType Leaf) {
         $found = Test-PythonCandidate $privateRuntime @()
@@ -35,6 +42,23 @@ function Find-Python {
         foreach ($candidate in @(Get-Command $name -All -ErrorAction SilentlyContinue)) {
             if ($candidate.Source -match '\\WindowsApps\\') { continue }
             $paths += $candidate.Source
+        }
+    }
+    foreach ($registryRoot in @(
+        'HKCU:\Software\Python\PythonCore',
+        'HKLM:\Software\Python\PythonCore',
+        'HKLM:\Software\WOW6432Node\Python\PythonCore')) {
+        if (-not (Test-Path -LiteralPath $registryRoot)) { continue }
+        foreach ($versionKey in @(Get-ChildItem -LiteralPath $registryRoot -ErrorAction SilentlyContinue)) {
+            $installKeyPath = Join-Path $versionKey.PSPath 'InstallPath'
+            if (-not (Test-Path -LiteralPath $installKeyPath)) { continue }
+            try {
+                $installKey = Get-Item -LiteralPath $installKeyPath
+                $registeredExe = $installKey.GetValue('ExecutablePath')
+                $registeredDir = $installKey.GetValue('')
+                if ($registeredExe) { $paths += [string]$registeredExe }
+                elseif ($registeredDir) { $paths += (Join-Path ([string]$registeredDir) 'python.exe') }
+            } catch { }
         }
     }
     foreach ($pattern in @(
@@ -56,14 +80,14 @@ function Install-PrivatePython {
         throw 'The bundled bootstrap currently supports Windows x64. Install Python 3.9+ from python.org and run this launcher again on other architectures.'
     }
     Add-Type -AssemblyName System.Windows.Forms
-    $message = "Market DNA needs a local Python runtime and did not find Python 3.9 or newer.`r`n`r`nInstall the official Python $runtimeVersion x64 runtime into this application folder? The signed installer is about 29 MB and will be downloaded from python.org, SHA-256 checked, and installed without adding Python to the system PATH.`r`n`r`nPython license: https://docs.python.org/3/license.html`r`n`r`nChoose Yes only if you accept that license and the download.`r`n`r`nThis project does not install models or third-party Python packages."
+    $message = "Market DNA needs a local Python runtime and did not find Python 3.9 or newer.`r`n`r`nDownload the official Python $runtimeVersion x64 embeddable runtime into this application folder? The archive is about 12 MB, will be SHA-256 checked, and will not change the system PATH or Python registry.`r`n`r`nPython license: https://docs.python.org/3/license.html`r`n`r`nChoose Yes only if you accept that license and the download.`r`n`r`nThis project does not install models or third-party Python packages."
     $choice = [System.Windows.Forms.MessageBox]::Show($message, 'Market DNA — Python setup',
         [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
     if ($choice -ne [System.Windows.Forms.DialogResult]::Yes) { throw 'Python setup was declined; no download was started.' }
 
     $downloads = Join-Path $scriptRoot '.runtime-downloads'
     New-Item -ItemType Directory -Path $downloads,$runtimeRoot -Force | Out-Null
-    $installer = Join-Path $downloads 'python-3.13.17-amd64.exe'
+    $installer = Join-Path $downloads 'python-3.14.10-embed-amd64.zip'
     if (Test-Path -LiteralPath $installer) {
         $existingHash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
         if ($existingHash -ne $installerSha256) { Remove-Item -LiteralPath $installer -Force }
@@ -74,30 +98,39 @@ function Install-PrivatePython {
     }
     $actualHash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actualHash -ne $installerSha256) { throw "Python installer SHA-256 mismatch. Expected $installerSha256, got $actualHash. The file was not executed." }
-    $signature = Get-AuthenticodeSignature -FilePath $installer
-    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Python Software Foundation') {
-        throw 'The official installer signature could not be verified as Python Software Foundation; it was not executed.'
+    Expand-Archive -LiteralPath $installer -DestinationPath $runtimeRoot -Force
+    $pth = Join-Path $runtimeRoot ('python' + $runtimeMajorMinor + '._pth')
+    if (-not (Test-Path -LiteralPath $pth -PathType Leaf)) { throw "The verified Python archive is missing python$runtimeMajorMinor._pth." }
+    $pthText = [IO.File]::ReadAllText($pth)
+    if ($pthText -notmatch [regex]::Escape($scriptRoot)) {
+        $pthText = $pthText.TrimEnd() + [Environment]::NewLine + $scriptRoot + [Environment]::NewLine
+        [IO.File]::WriteAllText($pth, $pthText, [Text.UTF8Encoding]::new($false))
     }
-
-    $target = 'TargetDir="' + $runtimeRoot + '"'
-    $installArgs = @('/quiet', 'InstallAllUsers=0', $target, 'PrependPath=0', 'Include_launcher=0',
-        'InstallLauncherAllUsers=0', 'Include_test=0', 'Include_doc=0', 'Include_pip=0',
-        'Include_tcltk=0', 'Include_dev=0', 'Include_exe=1', 'Include_lib=1',
-        'Include_tools=0', 'Include_symbols=0', 'Include_debug=0', 'Shortcuts=0') -join ' '
-    $setup = Start-Process -FilePath $installer -ArgumentList $installArgs -Wait -PassThru
-    if ($setup.ExitCode -ne 0) { throw "Python installer failed with exit code $($setup.ExitCode)." }
     $verifiedRuntime = Test-PythonCandidate $pythonExe @()
-    if (-not $verifiedRuntime -or $verifiedRuntime.Version -notlike '3.13.17*') {
+    if (-not $verifiedRuntime -or $verifiedRuntime.Version -notlike '3.14.10*') {
         throw 'Python installer returned success, but the expected private runtime did not pass its version check.'
     }
     Remove-Item -LiteralPath $installer -Force
     return $verifiedRuntime
 }
 
+function Add-ApplicationToEmbeddedRuntime([string]$pythonPath) {
+    $runtimeDirectory = Split-Path -Parent $pythonPath
+    if ($runtimeDirectory -notlike (Join-Path $scriptRoot '.runtime\python-*')) { return }
+    $pth = Join-Path $runtimeDirectory ('python' + $runtimeMajorMinor + '._pth')
+    if (-not (Test-Path -LiteralPath $pth -PathType Leaf)) { return }
+    $pthText = [IO.File]::ReadAllText($pth)
+    if ($pthText -notmatch [regex]::Escape($scriptRoot)) {
+        $pthText = $pthText.TrimEnd() + [Environment]::NewLine + $scriptRoot + [Environment]::NewLine
+        [IO.File]::WriteAllText($pth, $pthText, [Text.UTF8Encoding]::new($false))
+    }
+}
+
 $serverProcess = $null
 try {
     $python = Find-Python
     if (-not $python) { $python = Install-PrivatePython }
+    Add-ApplicationToEmbeddedRuntime $python.Path
 
     $tcp = [System.Net.Sockets.TcpClient]::new()
     try {

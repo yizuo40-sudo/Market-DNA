@@ -9,6 +9,13 @@
 - Added audit notes describing real-data rights and evaluation blockers. No real-market effectiveness, trading return, or AI capability result is claimed.
 - Manual browser acceptance and clean-machine installer lifecycle remain pending.
 
+## v0.2-dev stage 3 (not released)
+
+- Added a pinned Python 3.14.10 x64 embeddable runtime bootstrap path, kept within the extracted app folder with no PATH or registry changes.
+- Ran the full suite locally on Python 3.12.14 and the isolated Python 3.14.10 runtime; both runs passed 20 tests.
+- Completed a real Chrome browser workflow on the bundled synthetic dataset, captured UI/holdout/restart screenshots, and confirmed the saved learning record survives service restart.
+- No real-market or AI quality result is claimed. Data permissions and a local generative model remain unavailable for those experiments.
+
 ## v0.1.0-beta.1 candidate
 
 - Adds a Markdown/CSV/JSON knowledge base and six task-oriented bilingual Skills.
