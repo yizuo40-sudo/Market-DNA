@@ -41,6 +41,8 @@ V0.2 is being developed on the separate [`v0.2-dev` branch](https://github.com/y
 
 This screenshot shows the current workbench running its one-click synthetic example, including the relationship network, heatmap, price chart, and bilingual control. The data are generated software fixtures; this demonstrates workflow execution only, not market research.
 
+The workbench also offers a blank CSV template, bilingual repair hints for common file-format errors, and JSON or readable Markdown report downloads.
+
 ![Market DNA V0.2 local workbench running the bundled synthetic-data demo](evidence/browser-stage4-demo.png)
 
 At this point, 30 Points are marked fully implemented, Z016 is partial, and 217 are unsupported. View the [complete 248-Point support inventory](knowledge/factor-support-v0.2.json) or regenerate it with `python -m market_dna catalog --output factor-support.json`. See the [V0.2 status and operating guide](docs/V0.2-STATUS.md). When sample size permits, the engine reports a date-block clustered approximation and BH q-values; these remain exploratory statistics. A local-only, noncommercial BTC/ETH spot relation study was run under the provider's CC BY-NC-SA data terms; it does not validate equities or demonstrate trading value. The four-arm AI comparison and cost-aware return study remain unrun; no profitability claim is made.

@@ -4,6 +4,7 @@
 
 - Added a one-click browser walkthrough using the bundled synthetic OHLCV fixture, plus a blank daily-CSV header download.
 - Added readable Markdown report export alongside JSON and an explanation of the price line, factor-event dots, and row-based time axis.
+- Added bilingual corrective tips for common CSV import errors.
 - Added a bilingual UI smoke check for the demo, template and readable report downloads; the manual Chrome run is recorded in `evidence/V0.2-stage4-results.md`.
 - Added the real UI screenshot to both READMEs and documented that it is a synthetic software demo.
 - Clean Windows first-run bootstrap, A-share research rights/sample, return evaluation and AI A/B/C/D comparison remain unaccepted or not run; no V0.2 Release is authorized by this evidence.

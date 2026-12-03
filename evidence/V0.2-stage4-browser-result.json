@@ -5,6 +5,7 @@
     "template": "下载 CSV 模板",
     "chart": "蓝线是收盘价；上方彩色点表示所选因子当日触发。横轴按导入行顺序，缺失日期不会补齐。"
   },
+  "errorTip": "错误：missing required column: date。建议：请用模板的列名检查 CSV 表头，必需列为 ticker、date、open、high、low、close、volume。",
   "result": {
     "rows": 810,
     "tickers": 3,
