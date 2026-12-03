@@ -33,9 +33,13 @@ python tools/market_dna.py analyze demo.csv --split 2025-01-07T00:00:00Z --evalu
 
 The CLI requires Python 3.9+ but no model, API key, or third-party Python package. A Linux synthetic-test pass is reported; Windows execution remains untested. It is a descriptive starter: continuous factors, batch maps, temporal propagation, significance tests, causal inference, and trading backtests are not supported. Small groups have no rate output. See the [quickstart](docs/QUICKSTART.md) and [validation evidence](evidence/starter-tool-validation.md).
 
-## V0.2 development: from OHLCV to a relationship view
+## V0.2 Research Beta trial candidate (development branch, not an official release)
 
-V0.2 is being developed on the separate [`v0.2-dev` branch](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev); the V0.1 beta and its release tag remain unchanged. The branch adds local OHLCV validation, an explicit formula whitelist, train/holdout time splits, simultaneous and lead/lag relationships, three-event chains, a local browser UI, and append-only research logs. It requires no API, GPU, or third-party Python package.
+The V0.2 development candidate is frozen while independent external testing conditions are arranged. It is not an official release and does not replace V0.1. The V0.1.0-beta.1 release and its three packages remain unchanged.
+
+**Try it:** open the public [`v0.2-dev` source branch](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev), or [download the complete branch ZIP](https://github.com/yizuo40-sudo/Market-DNA/archive/refs/heads/v0.2-dev.zip). Extract the full folder, then double-click `Start-Market-DNA.cmd` on Windows or run `./Start-Market-DNA.sh` on Linux. In the workbench, choose **Try synthetic demo** to explore the flow without a market-data file. This demo exercises software behavior only; it is not market evidence.
+
+The candidate includes local OHLCV CSV validation; calculation for 30 fully implemented formula Points and one partial Point; simultaneous, lead/lag, and selected three-stage relationship analysis; train/holdout time splits; a local browser workbench; JSON/Markdown report export; and optional append-only local research records. Basic use needs no GPU, AI model, API key, or third-party Python package. On Windows, the launcher can download and verify a private Python runtime after user consent; Linux uses distribution-provided Python 3.9+.
 
 ### Current UI preview / synthetic demo
 
@@ -45,7 +49,7 @@ The workbench also offers a blank CSV template, bilingual repair hints for commo
 
 ![Market DNA V0.2 local workbench running the bundled synthetic-data demo](evidence/browser-stage4-demo.png)
 
-At this point, 30 Points are marked fully implemented, Z016 is partial, and 217 are unsupported. View the [complete 248-Point support inventory](knowledge/factor-support-v0.2.json) or regenerate it with `python -m market_dna catalog --output factor-support.json`. See the [V0.2 status and operating guide](docs/V0.2-STATUS.md). When sample size permits, the engine reports a date-block clustered approximation and BH q-values; these remain exploratory statistics. A local-only, noncommercial BTC/ETH spot relation study was run under the provider's CC BY-NC-SA data terms; it does not validate equities or demonstrate trading value. The four-arm AI comparison and cost-aware return study remain unrun; no profitability claim is made.
+**Known limits:** only 30 of 248 Points are fully implemented; Z016 is partial and 217 are unsupported. Statistics are exploratory descriptions and do not establish causality, forecasting, or profitability. Date-block approximations and BH q-values do not remove bias from nonstationarity, model selection, or residual dependence. Lags count input rows rather than official exchange sessions; the declared price-adjustment basis is not verified by the software. The tool does not correct corporate actions, survivorship bias, delistings, or missing sessions. There is no A-share validation, after-cost strategy-return validation, or demonstrated AI capability gain. Independent clean-Windows first-install acceptance and the AI comparison await suitable external test conditions. See the [V0.2 status and operating guide](docs/V0.2-STATUS.md) for the full scope and status.
 
 On Windows, extract the complete ZIP and double-click `Start-Market-DNA.cmd`. If Python 3.9+ is missing, the launcher asks before downloading the official Python 3.14.10 x64 embeddable runtime from python.org (about 12 MB). It verifies the pinned SHA-256 and keeps the runtime under the application folder without changing PATH or Python registry entries. The launcher opens the browser after the loopback service is ready. Research records go under `user-data/`, outside source control.
 

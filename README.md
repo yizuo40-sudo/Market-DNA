@@ -42,9 +42,13 @@ python tools/market_dna.py analyze demo.csv --split 2025-01-07T00:00:00Z --evalu
 
 CLI 需要 Python 3.9+，不需要模型、API 密钥或第三方 Python 包。当前 Linux 合成测试通过记录已提供，Windows 尚未实测；这是描述性关系探索起点，不支持连续因子、批量全地图、时序传导链、显著性检验、因果推断或交易回测。小样本分组不输出发生率。字段格式与限制见[快速开始](docs/QUICKSTART.md)及[验证记录](evidence/starter-tool-validation.md)。
 
-## V0.2 开发分支：从 OHLCV 到关系图
+## V0.2 Research Beta 试用候选（开发分支，尚非正式发行）
 
-V0.2 正在独立分支 [`v0.2-dev`](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev) 建设，V0.1 Beta 和发行标签保持不变。当前开发分支增加了本地 OHLCV 校验、按原始公式白名单计算 Point、训练/样本外时间切分、同时与领先关系、三段事件链、浏览器本地界面和追加式研究日志。无需 API、GPU 或第三方 Python 依赖。
+V0.2 开发候选已冻结，等待独立外部测试条件；它不是正式 Release，也不替代 V0.1。V0.1.0-beta.1 及其三个下载包保持不变。
+
+**试用入口：**打开公开的 [`v0.2-dev` 源码分支](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev)，或[下载该分支完整 ZIP](https://github.com/yizuo40-sudo/Market-DNA/archive/refs/heads/v0.2-dev.zip)。解压完整目录后，Windows 双击 `Start-Market-DNA.cmd`；Linux 在目录中运行 `./Start-Market-DNA.sh`。首次体验可在工作台点击“一键试用合成示例”，无需行情文件。该示例只演示软件流程，不是市场研究证据。
+
+当前候选包括本地 OHLCV CSV 校验、30 个完整公式 Point 和 1 个部分实现 Point 的计算、同时/领先/滞后关系与选定三阶段关系链、训练与样本外时间切分、浏览器本地工作台、JSON/Markdown 报告导出及可选的追加式本地研究记录。基础使用无需 GPU、AI 模型、API 密钥或第三方 Python 包；Windows 启动器可在用户同意后下载并校验独立 Python 运行时，Linux 使用发行版 Python 3.9+。
 
 ### 真实界面预览 / 合成数据演示
 
@@ -52,7 +56,7 @@ V0.2 正在独立分支 [`v0.2-dev`](https://github.com/yizuo40-sudo/Market-DNA/
 
 ![Market DNA V0.2 local workbench running the bundled synthetic-data demo](evidence/browser-stage4-demo.png)
 
-当前仅 30 个 Point 标为完整实现，Z016 标为部分实现，另有 217 项暂不支持。可直接查看[完整 248 项支持状态与定义清单](knowledge/factor-support-v0.2.json)，也可用 `python -m market_dna catalog --output factor-support.json` 重新生成。支持计算的范围和公式版本见[开发状态与运行指南](docs/V0.2-STATUS.md)。样本充足时会提供日期分块聚类近似和 BH q 值，但仍属探索性统计。我们在本地完成了一次受非商业许可约束的 BTC/ETH 现货关系研究；它不代表A股或其他市场验证，也未证明交易价值。AI 四组对照及成本后收益实验尚未完成，不作盈利结论。
+**已知限制：**248 项中只有 30 项完整实现、Z016 部分实现，其余 217 项不支持。统计输出为探索性描述，不能证明因果、预测或盈利能力；日期分块近似和 BH q 值也不能消除非平稳、模型选择和残余相关带来的偏差。滞后按输入行而非官方交易日计算，复权口径由用户声明且不会被程序核验；工具不修正公司行动、幸存者偏差、退市或缺失交易日。尚无 A 股验证、扣除成本的策略收益验证或 AI 能力增量结论。独立干净 Windows 首次安装验收及外部环境 AI 对照实验仍待条件具备后进行。完整范围与状态见[开发状态和限制](docs/V0.2-STATUS.md)。
 
 Windows 首次启动：完整解压 ZIP，双击 `Start-Market-DNA.cmd`。如果找不到 Python 3.9+，启动器会询问用户是否下载 python.org 官方 Python 3.14.10 x64 embeddable runtime（约 12 MB），校验固定 SHA-256 后放入应用目录；不修改系统 PATH 或 Python 注册表。启动器检测本机服务后打开浏览器；研究记录写入 `user-data/`，不会进入源码。
 
