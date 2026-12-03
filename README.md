@@ -1,5 +1,7 @@
 # 股票与金融市场因子研究工具｜Market DNA
 
+[![Core CI](https://github.com/yizuo40-sudo/Market-DNA/actions/workflows/core-ci.yml/badge.svg?branch=main)](https://github.com/yizuo40-sudo/Market-DNA/actions/workflows/core-ci.yml)
+
 **用自己的行情数据检验因子关系，让 AI 和研究者不只空谈股市。**
 
 Market DNA 是面向股票研究者、量化研究者和 AI Agent 开发者的开源金融市场研究工具包，聚焦 **股票因子研究、金融市场因子分析、因子关系地图和可复现研究**。它结合原创市场地图知识库、AI Agent Skills，以及使用自有授权数据的关系探索工具，帮助研究者定义信号、检查同时与先后关系、隔离未来信息，并保留失败证据。

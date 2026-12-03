@@ -1,5 +1,7 @@
 # Stock & Financial Market Factor Research Toolkit | Market DNA
 
+[![Core CI](https://github.com/yizuo40-sudo/Market-DNA/actions/workflows/core-ci.yml/badge.svg?branch=main)](https://github.com/yizuo40-sudo/Market-DNA/actions/workflows/core-ci.yml)
+
 **Test stock-market factor relationships with your own data—not just market narratives.**
 
 Market DNA is an open-source financial-market research toolkit for **stock research, quantitative factor analysis, factor relationship mapping, and AI research agents**. It combines an original market-mapping knowledge base, AI Agent Skills, and relationship-exploration tools that work with data you are authorized to use. It helps researchers define signals, examine simultaneous and time-ordered relationships, guard against future leakage, and preserve failed evidence.
