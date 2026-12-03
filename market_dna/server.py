@@ -12,6 +12,8 @@ from .relationships import build_map
 
 
 STATIC = Path(__file__).resolve().parent / "static"
+EXAMPLE_CSV = Path(__file__).resolve().parent.parent / "examples" / "synthetic_ohlcv.csv"
+CSV_TEMPLATE = "ticker,date,open,high,low,close,volume,available_at\n"
 MAX_BODY = 25 * 1024 * 1024
 
 
@@ -43,6 +45,10 @@ def make_handler(store_path=None, registry_path=None):
                 self._json(200, {"status": "ready", "version": "0.2.0-dev", "learning_enabled": bool(store_path), "network": "loopback-only"})
             elif route == "/api/points":
                 self._json(200, {"points": support_manifest(registry_path)})
+            elif route == "/api/demo.csv":
+                self._send(200, EXAMPLE_CSV.read_text(encoding="utf-8-sig"), "text/csv; charset=utf-8")
+            elif route == "/api/template.csv":
+                self._send(200, CSV_TEMPLATE, "text/csv; charset=utf-8")
             elif route == "/api/learning":
                 if not store_path:
                     self._json(200, {"enabled": False, "records": []})

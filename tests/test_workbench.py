@@ -31,6 +31,22 @@ def csv_fixture(n=270):
 
 
 class WorkbenchTests(unittest.TestCase):
+    def test_demo_and_csv_template_endpoints_are_local_and_complete(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler())
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = "http://127.0.0.1:%d" % server.server_port
+        try:
+            demo = urlopen(base + "/api/demo.csv").read().decode("utf-8")
+            self.assertTrue(demo.startswith("ticker,date,open,high,low,close,volume"))
+            self.assertGreaterEqual(demo.count("\n"), 800)
+            template = urlopen(base + "/api/template.csv").read().decode("utf-8")
+            self.assertEqual(template, "ticker,date,open,high,low,close,volume,available_at\n")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+
     def test_local_api_runs_factor_relation_workflow_and_appends_learning(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = Path(tmp) / "records.jsonl"

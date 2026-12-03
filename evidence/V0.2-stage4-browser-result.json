@@ -1,0 +1,35 @@
+{
+  "browser": "Chrome via DevTools Protocol",
+  "start": {
+    "demo": "一键试用合成示例",
+    "template": "下载 CSV 模板",
+    "chart": "蓝线是收盘价；上方彩色点表示所选因子当日触发。横轴按导入行顺序，缺失日期不会补齐。"
+  },
+  "result": {
+    "rows": 810,
+    "tickers": 3,
+    "selected": 4,
+    "edges": 30,
+    "chains": 2,
+    "svg": true,
+    "message": "研究完成。数据行 810，证券 3，关系 32 条。",
+    "template": "synthetic_ohlcv.csv",
+    "split": "2020-07-01"
+  },
+  "english": {
+    "demo": "Try synthetic demo",
+    "template": "Download CSV template",
+    "chart": "Blue line: close price. Colored dots above it: selected factor events. The x-axis follows imported row order; missing dates are not filled."
+  },
+  "downloads": {
+    "templateBytes": 52,
+    "markdownBytes": 2996,
+    "files": [
+      "market-dna-daily-template.csv",
+      "market-dna-study.json",
+      "market-dna-study.md"
+    ]
+  },
+  "screenshot": "evidence/browser-stage4-demo.png",
+  "data": "synthetic fixture only"
+}

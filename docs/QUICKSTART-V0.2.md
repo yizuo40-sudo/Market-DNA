@@ -27,7 +27,7 @@ python -m market_dna workbench --store ./market-dna-learning.jsonl
 
 Open `http://127.0.0.1:8765/`. Choose an out-of-sample split date and two or more implemented Points. The browser sends the selected CSV only to this computer's loopback server. Stop the server with Ctrl+C. Omit `--store` to disable persistent learning records.
 
-The interface calculates supported factors, compares simultaneous and lagged events, optionally evaluates one selected three-Point chain, shows train and holdout rates, filters by descriptive status, and exports a JSON report. If a store path was enabled, the “append learning record” button adds a new JSONL line; previous lines are not edited. Select the included `examples/synthetic_ohlcv.csv` to try the complete path without a data provider.
+The interface calculates supported factors, compares simultaneous and lagged events, optionally evaluates one selected three-Point chain, shows train and holdout rates, filters by descriptive status, and exports both JSON and a readable Markdown report. Use **Try synthetic demo** for a one-click walkthrough, or download the blank CSV header template for your own data. The synthetic demo is not market data. If a store path was enabled, the “append learning record” button adds a new JSONL line; previous lines are not edited.
 
 ## Command line
 
@@ -90,7 +90,7 @@ python -m market_dna workbench --store ./market-dna-learning.jsonl
 
 浏览器打开 `http://127.0.0.1:8765/`。选择样本外切分日期和至少两个已实现 Point 后运行。浏览器只把 CSV 发给本机回环地址；按 Ctrl+C 停止服务。省略 `--store` 可关闭持久化学习记录。
 
-界面会计算支持的因子，比较同时关系和滞后关系，可选运行三阶段关系链，展示训练集和样本外条件率，并支持按描述性状态筛选、导出 JSON。启用 `--store` 后，点击“追加到本地学习记录”会新增一行 JSONL，不覆盖旧记录。选择仓库自带的 `examples/synthetic_ohlcv.csv` 即可练习完整流程。
+界面会计算支持的因子，比较同时关系和滞后关系，可选运行三阶段关系链，展示训练集和样本外条件率，并支持按描述性状态筛选、导出 JSON 和可读 Markdown 报告。点击“一键试用合成示例”可演示完整流程；也可下载空白 CSV 表头模板导入自己的数据。合成示例不是真实行情。启用 `--store` 后，点击“追加到本地学习记录”会新增一行 JSONL，不覆盖旧记录。
 
 ### 命令行与支持清单
 
