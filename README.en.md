@@ -1,8 +1,8 @@
-# Market DNA | Open-Source AI Market Research & Factor Relationship Toolkit
+# Market DNA | Financial Market Factor Research & Relationship Mapping
 
-**Help AI test market relationships with data—not just repeat market opinions.**
+**Turn stock-market ideas into testable factor research—not confident-sounding guesses.**
 
-Market DNA is an open-source toolkit for **AI market research, market factor analysis, factor relationship mapping, and reproducible research**. It combines an original market-mapping knowledge base, AI Agent Skills, and relationship-exploration tools that work with data you are authorized to use. It helps researchers define signals, examine simultaneous and time-ordered relationships, guard against future leakage, and preserve failed evidence.
+Market DNA is an open-source financial-market research toolkit for **stock research, quantitative factor analysis, factor relationship mapping, and AI research agents**. It combines an original market-mapping knowledge base, AI Agent Skills, and relationship-exploration tools that work with data you are authorized to use. It helps researchers define signals, examine simultaneous and time-ordered relationships, guard against future leakage, and preserve failed evidence.
 
 **Current scope:** the public V0.1 CLI analyzes precomputed binary conditions and outcomes, while the knowledge base and Skills can guide compatible AI agents. The frozen [V0.2 development candidate](https://github.com/yizuo40-sudo/Market-DNA/tree/v0.2-dev) adds OHLCV factor calculation and a browser workbench. This is not trading software, a proven forecasting model, or a promise of profit. Historical research does not establish predictive skill or investment returns. Use only data you are authorized to process.
 
